@@ -1,0 +1,527 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+  /* --- Scrape Page Specific Styles --- */
+  .scrape-container {
+    max-width: 1000px; margin: 2rem auto;
+  }
+  .action-buttons-container {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 2rem; padding-bottom: 1rem;
+      border-bottom: 1px solid var(--cp-border-primary);
+  }
+  .action-buttons-container h2 { color: var(--cp-accent-primary); margin-bottom: 0; font-size: 2rem; }
+  .action-buttons-container .btn { font-size: 0.9rem; padding: 0.5rem 1rem; }
+
+  .scrape-card, .results-card { /* Add specific classes */
+     margin-bottom: 2.5rem;
+     /* Add a subtle animated border */
+     background-image: linear-gradient(var(--cp-bg-tertiary), var(--cp-bg-tertiary)),
+                       linear-gradient(90deg, var(--cp-accent-primary), var(--cp-accent-secondary));
+     background-origin: border-box;
+     background-clip: padding-box, border-box;
+     border: 2px solid transparent; /* Make space for the gradient border */
+     animation: borderPulse 5s infinite linear;
+  }
+
+   @keyframes borderPulse {
+     0%, 100% { background-position: 0% 50%; }
+     50% { background-position: 100% 50%; }
+   }
+
+
+  #scrapeForm .form-label, #analyzeForm .form-label { font-size: 1rem; color: var(--cp-text-secondary); }
+  #scrapeForm .btn, #analyzeForm .btn { width: 100%; }
+
+  /* Cleaned Content Area */
+  .collapse-header {
+      cursor: pointer; color: var(--cp-accent-secondary);
+      font-family: var(--cp-font-heading); font-weight: 600; font-size: 1.3rem;
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 0.8rem 0; border-bottom: 1px dashed var(--cp-border-secondary);
+      transition: var(--cp-transition-fast); letter-spacing: 1px;
+  }
+  .collapse-header:hover { color: var(--cp-accent-primary); border-bottom-color: var(--cp-accent-primary); }
+  .collapse-header i.bi-chevron-down { transition: transform 0.3s ease; font-size: 1.5rem; }
+  .collapse-header[aria-expanded="true"] i.bi-chevron-down { transform: rotate(180deg); }
+  #cleanedContent textarea {
+     background-color: rgba(10, 10, 26, 0.8); /* Darker */
+     color: var(--cp-text-primary); font-family: var(--cp-font-mono);
+     border: 1px solid var(--cp-border-primary); border-radius: 0;
+     min-height: 250px; max-height: 500px; resize: vertical;
+     padding: 1rem; font-size: 0.9rem; line-height: 1.6;
+     box-shadow: var(--cp-shadow-inset);
+  }
+
+  /* Results Area */
+  .results-card h4 { color: var(--cp-accent-secondary); text-shadow: var(--cp-glow-secondary); margin-bottom: 1.5rem; }
+  .results-card pre {
+     background-color: rgba(10, 10, 26, 0.9);
+     border: 1px solid var(--cp-border-secondary); padding: 1.5rem;
+     font-family: var(--cp-font-mono); font-size: 0.95rem; color: var(--cp-text-primary);
+     max-height: 600px; overflow: auto; white-space: pre-wrap; word-wrap: break-word;
+     box-shadow: var(--cp-shadow-inset);
+     line-height: 1.7;
+  }
+  .analysis-actions {
+      display: flex; flex-wrap: wrap; gap: 0.75rem;
+      margin-top: 1.5rem; padding-top: 1rem;
+      border-top: 1px dashed var(--cp-border-primary);
+  }
+   .analysis-actions .btn {
+       font-size: 0.9rem; padding: 0.5rem 1rem;
+   }
+    .analysis-actions .btn-secondary { box-shadow: 2px 2px 0px var(--cp-accent-secondary); }
+    .analysis-actions .btn-info { box-shadow: 2px 2px 0px var(--cp-accent-tertiary); }
+
+   /* Ensure background grid doesn't overlap modal */
+   body::before { /* Optional: Add a pseudo-element grid if the main body grid isn't enough */
+     /* content: ""; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; */
+     /* background: linear-gradient(rgba(0, 255, 255, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 255, 255, 0.05) 1px, transparent 1px); */
+     /* background-size: 40px 40px; z-index: -1; pointer-events: none; */
+   }
+
+  /* Results Table Enhancements (Keep from previous fix) */
+  #resultsSection .table-responsive { }
+  #analysis-table {
+      width: 100% !important; font-size: 1rem; margin-bottom: 0; border-collapse: collapse;
+      color: var(--cp-text-primary); border-color: var(--cp-border-secondary);
+  }
+  #analysis-table th, #analysis-table td {
+      padding: 0.9rem 1rem; font-size: inherit; line-height: 1.6;
+      border-bottom: 1px solid var(--cp-border-primary); border-left: none; border-right: none;
+      vertical-align: middle; text-align: left;
+  }
+  #analysis-table thead th {
+      font-size: 1.05rem; font-family: var(--cp-font-ui); font-weight: 700;
+      text-transform: uppercase; letter-spacing: 1px; color: var(--cp-accent-primary);
+      background-color: rgba(0, 240, 255, 0.1); border-bottom-width: 2px;
+      border-bottom-color: var(--cp-accent-primary); white-space: nowrap;
+  }
+  .dataTables_wrapper { width: 100%; }
+</style>
+
+<div class="scrape-container">
+  <!-- Page Header -->
+  <div class="action-buttons-container">
+      <h2><i class="bi bi-crosshair me-2"></i>Scrape & Analyze Interface</h2>
+      <div>
+        <button type="button" id="startTourBtn" class="btn btn-sm btn-info me-2" data-bs-toggle="tooltip" title="Initiate Tutorial Protocol">
+          <i class="bi bi-patch-question-fill me-1"></i> Tutorial
+        </button>
+        <button type="button" id="clearAllBtn" class="btn btn-sm btn-danger" data-bs-toggle="tooltip" title="Purge Session Data">
+          <i class="bi bi-trash3-fill me-1"></i> Purge Cache
+        </button>
+      </div>
+  </div>
+
+  <!-- Scrape & Analyze Card -->
+  <div class="card scrape-card p-4">
+    <!-- Scrape Form -->
+    <form method="post" id="scrapeForm" class="mb-4 needs-validation" action="{{ url_for('scraping.scrape') }}" novalidate>
+        <input type="hidden" name="action" value="scrape">
+        <div class="mb-4" id="urlSection">
+            <label for="urlInput" class="form-label">Target Network Address (URL)</label>
+            <input type="url" name="url" id="urlInput" class="form-control" placeholder="https://neo-tokyo.data.net/sector/7g" required value="{{ last_url or '' }}">
+             <div class="invalid-feedback">Valid URL protocol required (e.g., http:// or https://).</div>
+        </div>
+        <div id="scrapeBtnSection">
+            <button type="submit" class="btn btn-primary btn-lg">
+              <i class="bi bi-cloud-download-fill me-2"></i>Initiate Scraping Sequence
+            </button>
+        </div>
+    </form>
+
+    <!-- Divider -->
+    <hr class="my-5">
+
+    <!-- Analyze Form -->
+    <h3 class="mb-3" id="analyzeSectionHeader"><i class="bi bi-cpu-fill me-2"></i>Engage AI Analysis Core</h3>
+    <form method="post" id="analyzeForm" action="{{ url_for('scraping.scrape') }}" class="needs-validation" novalidate>
+         <input type="hidden" name="action" value="analyze">
+        <div class="mb-4" id="promptSection">
+            <label for="promptInput" class="form-label">Extraction Directive (Prompt)</label>
+            <textarea name="parse_description" id="promptInput" class="form-control" rows="4" placeholder="Directive Example: Generate HTML data table (id='analysis-table') detailing security assets... / Synthesize intel brief (paragraph format)..." required {% if not cleaned_content %}disabled title="Scraping sequence must complete first."{% endif %}>{{ last_prompt or '' }}</textarea>
+            <div class="form-text text-muted mt-2"><small>Optimal results achieved with specific table directives: &lt;table id='analysis-table'&gt;...</small></div>
+            <div class="invalid-feedback">Analysis directive cannot be empty.</div>
+        </div>
+        <div id="analyzeBtnSection">
+            <button type="submit" class="btn btn-primary btn-lg" id="analyzeButton" {% if not cleaned_content %}disabled title="Scraping sequence must complete first."{% endif %}>
+              <i class="bi bi-stars me-2"></i>Execute Analysis Protocol
+            </button>
+        </div>
+    </form>
+
+     <!-- Cleaned Content (Collapsible) -->
+     {% if cleaned_content %}
+     <div class="mt-5">
+          <h4 class="collapse-header mb-0" data-bs-toggle="collapse" data-bs-target="#cleanedContent" aria-expanded="false" aria-controls="cleanedContent" id="cleanedContentHeader">
+              <span><i class="bi bi-journal-code me-2"></i>Access Sanitized Data Stream</span>
+              <i class="bi bi-chevron-down"></i>
+          </h4>
+          <div class="collapse" id="cleanedContent">
+              <textarea class="form-control mt-3" rows="15" readonly>{{ cleaned_content }}</textarea>
+          </div>
+     </div>
+     {% endif %}
+  </div><!-- End Scrape Card -->
+
+  <!-- Analysis Results Card -->
+  {% if analysis %}
+  <div class="card results-card p-4" id="resultsSection">
+    <h4 class="mb-3"><i class="bi bi-file-earmark-binary-fill me-2"></i>Analysis Output Received</h4>
+
+    {% if is_analysis_table %}
+       {# The base template now styles table-responsive and the table inside #}
+       <div class="table-responsive">
+           {{ analysis|safe }} {# analysis should contain the full <table id='analysis-table'>...</table> #}
+       </div>
+    {% else %}
+        <pre>{{ analysis|safe }}</pre> {# Display non-table results in preformatted block #}
+    {% endif %}
+
+    <!-- Action buttons below the results -->
+    <div class="analysis-actions" id="resultsActions">
+        {# --- FIX: Add type="button" --- #}
+        <button type="button" class="btn btn-secondary btn-sm" id="copyBtn" data-bs-toggle="tooltip" title="Copy Output to Cyberdeck">
+          <i class="bi bi-clipboard-data-fill me-1"></i>Copy Output
+        </button>
+        {% if is_analysis_table %}
+         {# --- FIX: Add type="button" --- #}
+        <button type="button" class="btn btn-info btn-sm" id="downloadCsvBtn" data-bs-toggle="tooltip" title="Export Table Data (CSV Protocol)">
+          <i class="bi bi-file-earmark-spreadsheet-fill me-1"></i>Export CSV
+        </button>
+        {% endif %}
+    </div>
+  </div>
+  {% endif %}
+
+</div> <!-- End scrape-container -->
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Helper function to escape CSV data
+    function escapeCsvCell(cellData) {
+        if (cellData === null || cellData === undefined) return '';
+        let tempElement = document.createElement('div');
+        tempElement.innerHTML = cellData;
+        let cellText = tempElement.textContent || tempElement.innerText || '';
+        cellText = cellText.replace(/"/g, '""'); // Escape double quotes
+        // Quote if it contains comma, newline, or double-quote
+        return cellText.search(/("|,|\n)/g) >= 0 ? '"' + cellText + '"' : cellText;
+    }
+
+    // Function to fix table structure if missing <thead> or <tbody>
+    function fixTableStructure($table) {
+        // --- FIX: More robust thead creation ---
+        if ($table.find("thead").length === 0) {
+            console.warn("[SYS_WARN] Table thead missing. Attempting reconstruction...");
+            let allRows = $table.find("tr");
+            if (allRows.length > 0) {
+                let $firstRow = $(allRows[0]); // Use jQuery object
+                // Convert first row TD to TH reliably
+                $firstRow.find('td').each(function() {
+                   $(this).replaceWith($('<th>').html($(this).html()));
+                });
+                // Ensure the row is wrapped in thead
+                if ($firstRow.parent().prop("tagName")?.toLowerCase() !== 'thead') {
+                    $firstRow.wrap('<thead></thead>');
+                     // Put thead at the beginning of the table
+                    $table.prepend($firstRow.parent());
+                }
+                console.log("[SYS] Table thead reconstructed.");
+            } else {
+                 console.warn("[SYS_WARN] Cannot reconstruct thead: No rows found.");
+                 $table.prepend('<thead><tr><th>(Header Missing)</th></tr></thead>'); // Add placeholder thead
+            }
+        }
+        // --- FIX: More robust tbody creation ---
+        if ($table.find("tbody").length === 0) {
+             console.warn("[SYS_WARN] Table tbody missing. Attempting reconstruction...");
+             // Select rows NOT inside a thead
+             let $bodyRows = $table.find("tr").filter(function() {
+                 return $(this).closest('thead').length === 0;
+             });
+             if ($bodyRows.length > 0) {
+                 $bodyRows.wrapAll('<tbody></tbody>');
+                 console.log("[SYS] Table tbody reconstructed.");
+             } else if ($table.find("thead").length > 0) {
+                 $table.append('<tbody></tbody>'); // Add empty tbody if thead exists but no body rows
+                 console.log("[SYS] Added empty tbody as structure was incomplete.");
+             }
+        }
+    }
+
+
+    $(document).ready(function() {
+        // Explicitly sync Analyze button state (Keep unchanged)
+        const promptInput = $('#promptInput');
+        const analyzeButton = $('#analyzeButton');
+        if (promptInput.length && analyzeButton.length) {
+             const isPromptInitiallyDisabled = promptInput.prop('disabled');
+             analyzeButton.prop('disabled', isPromptInitiallyDisabled);
+             console.log(`[SYS_READY] Analyze button initial state sync (Disabled: ${isPromptInitiallyDisabled})`);
+        } else { console.warn("[SYS_READY_WARN] Analyze prompt/button not found during initial sync."); }
+
+
+        let dtInstance = null;
+        const analysisTableSelector = '#analysis-table';
+        const isAnalysisTableValid = {{ is_analysis_table|lower }};
+
+        // DataTables Initialization (Keep unchanged, fixTableStructure is called before)
+        function initDataTable() {
+            const $analysisTable = $(analysisTableSelector);
+            if (!isAnalysisTableValid || $analysisTable.length === 0) {
+                console.log("[SYS] Analysis output is not a designated table or table element not found. Skipping DataTables init.");
+                return;
+            }
+            console.log("[DATATABLES] Initializing grid for analysis output...");
+
+            // --- FIX: Ensure structure is fixed BEFORE init attempt ---
+            fixTableStructure($analysisTable);
+
+            const hasThead = $analysisTable.find('thead tr th').length > 0; // Check for actual TH cells
+            const hasTbody = $analysisTable.find('tbody').length > 0;
+
+            if (!hasThead) {
+                console.error("[DATATABLES_ERR] Critical Structure Failure: Valid <thead> with <th> cells could not be found/created. Aborting DataTables init.");
+                showToast("Table rendering failed: Missing valid header structure.", "danger");
+                $analysisTable.addClass('table table-bordered table-striped').show();
+                $('.table-responsive').show();
+                return;
+            }
+            if (!hasTbody) {
+                 console.warn("[DATATABLES_WARN] Table <tbody> missing after fix attempt. Adding empty tbody.");
+                 if(!$analysisTable.find('tbody').length) { $analysisTable.append('<tbody></tbody>'); }
+            }
+
+            console.log("[DATATABLES] Table structure validated/repaired. Proceeding with initialization.");
+
+            try {
+                if ($.fn.DataTable.isDataTable(analysisTableSelector)) {
+                    console.log("[DATATABLES] Destroying previous instance...");
+                    $(analysisTableSelector).DataTable().destroy();
+                }
+
+                dtInstance = $analysisTable.DataTable({
+                    paging: true, searching: true, ordering: true, info: true, lengthChange: true,
+                    responsive: { details: { display: $.fn.dataTable.Responsive.display.modal({ header: function (row) { var data = row.data(); let titleHint = $analysisTable.find('thead th:first').text() || 'Record'; let titleValue = (Array.isArray(data) && data.length > 0) ? data[0] : '(N/A)'; let safeTitleValue = $('<div>').text(titleValue).html(); return 'Details for Entry: ' + titleHint + ': ' + safeTitleValue; } }), renderer: $.fn.dataTable.Responsive.renderer.listHiddenNodes() } },
+                    language: { search: "_INPUT_", searchPlaceholder: "Filter data stream...", lengthMenu: "Show _MENU_ entries", info: "Displaying records _START_ to _END_ of _TOTAL_", infoEmpty: "No records found in current matrix.", infoFiltered: "(filtered from _MAX_ total records)", paginate: { first: "« First", last: "Last »", next: "›", previous: "‹" }, processing: '<div class="d-flex justify-content-center align-items-center"><div class="spinner-border spinner-border-sm me-2" role="status" style="color: var(--cp-accent-primary);"></div> Processing Query...</div>', emptyTable: "Data stream empty or analysis yielded no table." },
+                    order: [[0, 'asc']], autoWidth: false,
+                });
+                console.log("[DATATABLES] Initialization sequence complete.");
+
+                const debouncedAdjust = debounce(() => { if (dtInstance && $.fn.DataTable.isDataTable(analysisTableSelector)) { try { dtInstance.columns.adjust().responsive.recalc(); } catch (adjustError) { console.error("[DATATABLES_ERR] Recalibration failed:", adjustError); } } }, 250);
+                $(window).off('resize.dtAdjust').on('resize.dtAdjust', debouncedAdjust);
+                $('.collapse').off('shown.bs.collapse.dtAdjust hidden.bs.collapse.dtAdjust').on('shown.bs.collapse.dtAdjust hidden.bs.collapse.dtAdjust', function(e) { if ($(e.target).find(analysisTableSelector).length > 0) { debouncedAdjust(); } });
+                setTimeout(debouncedAdjust, 300);
+
+            } catch (e) {
+                console.error("[DATATABLES_ERR] Critical failure during initialization:", e);
+                showToast("Table features compromised. Error logged. Displaying raw data.", "danger");
+                $analysisTable.addClass('table table-bordered table-striped table-hover').show();
+                $('.table-responsive').show();
+                dtInstance = null;
+            }
+        }
+
+        if (isAnalysisTableValid) { initDataTable(); }
+
+        // Clear All Button Handler (Keep unchanged)
+        $("#clearAllBtn").click(function(e) { e.preventDefault(); if (confirm("CONFIRM: Purge current session data (URL, Prompt, Content, Results)? This action is irreversible.")) { showToast("Purging session cache...", "warning"); window.location.href = "{{ url_for('scraping.clear') }}"; } });
+
+        // --- FIX: Enhanced Copy Button Logic ---
+        $("#copyBtn").click(function() {
+            try { // Add try...catch
+                console.log("[ACTION] Copy Output initiated.");
+                let textToCopy = "";
+                const $analysisTable = $(analysisTableSelector);
+                const $preResult = $('.results-card pre');
+
+                if (isAnalysisTableValid && $analysisTable.length > 0) {
+                    console.log("[COPY] Table detected. Attempting extraction...");
+                    // Ensure DT instance is valid before using API
+                    if (dtInstance && $.fn.DataTable.isDataTable(analysisTableSelector)) {
+                        console.log("[COPY] Using DataTables API for data extraction.");
+                        let headers = $analysisTable.find("thead th").map(function() { return $(this).text().trim(); }).get();
+                        let rows = [];
+                        dtInstance.rows({ search: 'applied' }).every(function() {
+                            let rowData = this.data();
+                            let rowText = Array.isArray(rowData) ? rowData.map(cell => $('<div>').html(cell).text().trim()).join('\t') : $(this.node()).find("td").map(function() { return $(this).text().trim(); }).get().join('\t');
+                            rows.push(rowText);
+                        });
+
+                        // Check if data was actually extracted
+                        if (headers.length === 0 && rows.length > 0) {
+                             console.warn("[COPY_WARN] No headers found via thead, but rows exist. This might indicate a malformed table initially.");
+                             // Attempt to use first row as header is problematic, log warning instead or handle differently
+                             // For now, just copy rows if no header found but rows exist
+                             textToCopy = rows.join("\n");
+                        } else if (headers.length > 0) {
+                            textToCopy = headers.join('\t') + "\n" + rows.join("\n");
+                        } else {
+                             console.warn("[COPY_WARN] No headers or rows extracted via DataTables API.");
+                             // Possibly check raw DOM as fallback? Or just report no data.
+                             // Let's try raw DOM as fallback if API yields nothing
+                             headers = $analysisTable.find("thead th").map(function() { return $(this).text().trim(); }).get();
+                             rows = $analysisTable.find("tbody tr").map(function() { return $(this).find("td").map(function() { return $(this).text().trim(); }).get().join('\t'); }).get();
+                             if (headers.length > 0) { textToCopy = headers.join('\t') + "\n" + rows.join("\n"); }
+                             else if(rows.length > 0) { textToCopy = rows.join("\n"); }
+                             else { console.warn("[COPY_WARN] No data found via raw DOM either."); }
+                        }
+
+                    } else {
+                        // Fallback for non-DataTable or failed init
+                        console.warn("[COPY_WARN] DataTables instance unavailable. Extracting raw HTML table data.");
+                        let headers = $analysisTable.find("thead th").map(function() { return $(this).text().trim(); }).get();
+                        let rows = $analysisTable.find("tbody tr").map(function() { return $(this).find("td").map(function() { return $(this).text().trim(); }).get().join('\t'); }).get();
+
+                        if (headers.length > 0) { textToCopy = headers.join('\t') + "\n" + rows.join("\n"); }
+                        else if(rows.length > 0) { console.warn("[COPY_WARN] Raw headers missing, copying rows only."); textToCopy = rows.join("\n"); }
+                        else { console.warn("[COPY_WARN] No headers or rows found in raw HTML."); }
+                    }
+
+                } else if ($preResult.length > 0) {
+                    console.log("[COPY] Preformatted text detected. Copying raw content.");
+                    textToCopy = $preResult.text();
+                } else {
+                     console.warn("[COPY_WARN] No analysis output found (table or pre).");
+                    showToast("No analysis output data found to copy.", "warning");
+                    return;
+                }
+
+                if (textToCopy && textToCopy.trim()) {
+                    navigator.clipboard.writeText(textToCopy.trim())
+                        .then(() => { showToast("Output copied to cyberdeck!", "success"); })
+                        .catch(err => { console.error("[COPY_ERR] Clipboard write failed:", err); showToast("Clipboard access denied or failed.", "danger"); });
+                } else {
+                    showToast("Analysis output appears empty. Nothing copied.", "warning");
+                }
+            } catch (error) { // Catch unexpected errors
+                 console.error("[COPY_ERR] Unexpected error during copy:", error);
+                 showToast("An error occurred during the copy process.", "danger");
+            }
+        });
+
+
+        // --- FIX: Enhanced Download CSV Button Logic ---
+        $("#downloadCsvBtn").click(function() {
+            try { // Add try...catch
+                console.log("[ACTION] CSV Export initiated.");
+                const $analysisTable = $(analysisTableSelector);
+
+                if (!isAnalysisTableValid || $analysisTable.length === 0) {
+                    console.error("[CSV_ERR] No valid analysis table found for export.");
+                    showToast("Analysis output is not a table or is missing.", "warning");
+                    return;
+                }
+
+                let headers = [];
+                let rows = [];
+
+                // Prioritize DataTables API if available and valid
+                if (dtInstance && $.fn.DataTable.isDataTable(analysisTableSelector)) {
+                    console.log("[CSV] Using DataTables API for row extraction (respects filter/sort).");
+                    headers = $analysisTable.find("thead th").map(function() { return escapeCsvCell($(this).text().trim()); }).get();
+                    dtInstance.rows({ search: 'applied', order: 'applied' }).every(function() {
+                        let rowData = this.data();
+                        let rowCells = Array.isArray(rowData) ? rowData.map(cell => escapeCsvCell($('<div>').html(cell).text().trim())) : $(this.node()).find("td").map(function() { return escapeCsvCell($(this).text().trim()); }).get();
+                        rows.push(rowCells.join(","));
+                    });
+                } else {
+                    // Fallback to raw DOM scraping if DT failed or not applicable
+                    console.warn("[CSV_WARN] DataTables API unavailable. Extracting raw HTML table rows.");
+                    // Ensure structure fix runs again just before extraction
+                    fixTableStructure($analysisTable);
+                    headers = $analysisTable.find("thead th").map(function() { return escapeCsvCell($(this).text().trim()); }).get();
+                    rows = $analysisTable.find("tbody tr").map(function() { return $(this).find("td").map(function() { return escapeCsvCell($(this).text().trim()); }).get().join(","); }).get();
+                }
+
+                // --- FIX: Stricter check for valid headers before proceeding ---
+                if (headers.length === 0) {
+                     console.error("[CSV_ERR] Cannot generate CSV: No valid table headers found after attempting extraction.");
+                     showToast("Table header row missing or invalid. Cannot generate CSV.", "danger");
+                     return;
+                }
+
+                let csvContent = "\uFEFF"; // UTF-8 BOM
+                csvContent += headers.join(",") + "\n";
+                csvContent += rows.join("\n");
+
+                if (rows.length === 0) {
+                     console.warn("[CSV_WARN] Table contains no data rows to export (headers only).");
+                     // Decide whether to proceed with header-only CSV or warn
+                     // showToast("Table has no data rows to export.", "warning");
+                     // return; // Uncomment to prevent header-only download
+                }
+
+                var blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+                var url = URL.createObjectURL(blob);
+                const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
+                let domain = "analysis_output";
+                try { const urlInputVal = $("#urlInput").val(); if (urlInputVal) { domain = new URL(urlInputVal).hostname.replace(/^www\./, ''); } } catch(e) { console.warn("[CSV] Could not parse domain for filename."); }
+                const filename = domain + "_" + timestamp + ".csv";
+                var link = document.createElement("a");
+                link.setAttribute("href", url); link.setAttribute("download", filename);
+                link.style.visibility = 'hidden'; document.body.appendChild(link);
+                link.click(); document.body.removeChild(link); URL.revokeObjectURL(url);
+                console.log(`[CSV] Export initiated for file: ${filename}`);
+                showToast("CSV data export commenced.", "info");
+
+            } catch (error) { // Catch unexpected errors
+                console.error("[CSV_ERR] Unexpected error during CSV download:", error);
+                showToast("An error occurred during CSV export.", "danger");
+            }
+        });
+
+
+        // Collapse Toggle Handler (Keep unchanged)
+        const cleanedContentCollapse = document.getElementById('cleanedContent');
+        if (cleanedContentCollapse) { const collapseHeader = $('h4[data-bs-target="#cleanedContent"]'); const syncAria = () => collapseHeader.attr('aria-expanded', $(cleanedContentCollapse).hasClass('show') ? 'true' : 'false'); $(cleanedContentCollapse).on('shown.bs.collapse hidden.bs.collapse', syncAria); syncAria(); }
+
+        // Loading Modal Logic (Keep unchanged)
+        const scrapeForm = document.getElementById("scrapeForm");
+        const analyzeForm = document.getElementById("analyzeForm");
+        let progressModalInstance = null;
+        const progressModalElement = document.getElementById('progressModal');
+        if (progressModalElement) { progressModalElement.addEventListener('hidden.bs.modal', () => { if (document.body.classList.contains('modal-open')) { document.body.classList.remove('modal-open'); } $('.modal-backdrop').remove(); }); progressModalInstance = new bootstrap.Modal(progressModalElement, { backdrop: 'static', keyboard: false }); }
+        function showProgressModal(text = 'Processing Directive...') { if (progressModalInstance && progressModalElement) { const titleElement = progressModalElement.querySelector('.modal-title'); if (titleElement) titleElement.textContent = text.toUpperCase(); try { if (!progressModalElement.classList.contains('show')) { progressModalInstance.show(); console.log(`[MODAL] Displaying: ${text}`); } else { console.log(`[MODAL] Already visible. Updated text to: ${text}`); } } catch (e) { console.error("[MODAL_ERR] Failed to show progress modal:", e); } } else { console.warn("[SYS_WARN] Progress modal system unavailable."); } }
+        function hideProgressModal() { if (progressModalInstance && progressModalElement && progressModalElement.classList.contains('show')) { try { progressModalInstance.hide(); console.log("[MODAL] Hiding progress indicator."); } catch (e) { console.error("[MODAL_ERR] Failed to hide progress modal:", e); } } }
+        if (scrapeForm) { scrapeForm.addEventListener("submit", function(event) { if (!scrapeForm.checkValidity()) { event.preventDefault(); event.stopPropagation(); scrapeForm.classList.add('was-validated'); showToast("URL input required for scraping protocol.", "warning"); return; } console.log("[ACTION] Scrape form submitted."); showProgressModal('Initiating Scraping Sequence...'); $(this).find('button[type="submit"]').prop('disabled', true); $('#analyzeButton').prop('disabled', true); }); }
+        if (analyzeForm) { analyzeForm.addEventListener("submit", function(event) { const analyzeButton = document.getElementById('analyzeButton'); if (analyzeButton && analyzeButton.disabled) { event.preventDefault(); event.stopPropagation(); showToast("Scraping sequence must complete before analysis.", "warning"); return; } if (!analyzeForm.checkValidity()) { event.preventDefault(); event.stopPropagation(); analyzeForm.classList.add('was-validated'); showToast("Analysis directive (prompt) required.", "warning"); return; } console.log("[ACTION] Analyze form submitted."); showProgressModal('Engaging AI Analysis Core...'); $(this).find('button[type="submit"]').prop('disabled', true); $('#scrapeForm button[type="submit"]').prop('disabled', true); }); }
+
+        // Page Load / Back Navigation Handling (Keep unchanged)
+        window.addEventListener('pageshow', (event) => { const promptInputExists = $('#promptInput').length > 0; const isPromptDisabled = promptInputExists ? $('#promptInput').prop('disabled') : true; const isModalShown = progressModalElement && progressModalElement.classList.contains('show'); $('#scrapeForm button[type="submit"]').prop('disabled', isModalShown); $('#analyzeButton').prop('disabled', isPromptDisabled || isModalShown); console.log(`[SYS_PAGESHOW] ScrapeBtn Disabled: ${isModalShown}, AnalyzeBtn Disabled: ${isPromptDisabled || isModalShown}`); if (event.persisted && isModalShown) { console.log("[SYS] Page loaded from cache with modal active. Hiding modal."); setTimeout(hideProgressModal, 50); } });
+        window.addEventListener('load', () => { const isModalShown = progressModalElement && progressModalElement.classList.contains('show'); const hasServerFeedback = document.querySelector('.alert') !== null; if (isModalShown) { if(hasServerFeedback) { console.log("[SYS] Server feedback detected on load. Ensuring modal is hidden."); setTimeout(hideProgressModal, 50); } else { console.warn("[SYS_WARN] Modal active on load without server feedback. Hiding as failsafe."); setTimeout(hideProgressModal, 100); } } if (!isModalShown) { $('#scrapeForm button[type="submit"]').prop('disabled', false); const promptDisabled = $('#promptInput').length > 0 ? $('#promptInput').prop('disabled') : true; $('#analyzeButton').prop('disabled', promptDisabled); console.log("[SYS_LOAD] Ensured buttons enabled as modal is not active."); } });
+
+        // Interactive Tutorial with Shepherd.js (Keep previous fix: overlay disabled, 'this' context)
+        const startTourButton = document.getElementById('startTourBtn');
+        if (startTourButton) {
+            startTourButton.addEventListener('click', function() {
+                console.log("[TOUR] Initiating guidance protocol...");
+                const tour = new Shepherd.Tour({ useModalOverlay: false, defaultStepOptions: { classes: 'shepherd-element-custom', scrollTo: { behavior: 'smooth', block: 'center' }, cancelIcon: { enabled: true, label: 'Terminate Tutorial' }, arrow: true, buttons: [ { text: 'Prev <<', action: function() { return this.back(); }, classes: 'shepherd-button btn btn-sm btn-secondary' }, { text: 'Next >>', action: function() { return this.next(); }, classes: 'shepherd-button btn btn-sm btn-primary' } ] } });
+                tour.addStep({ id: 'intro', title: 'Interface Guidance', text: 'Initiating interface guidance protocol. Follow the highlights to understand the core functions of the SC::NET_RUNNER.', buttons: [ { text: '<< Abort', action: function() { return this.cancel(); }, classes: 'shepherd-button btn btn-sm btn-danger me-auto' }, { text: 'Begin >>', action: function() { return this.next(); }, classes: 'shepherd-button btn btn-sm btn-primary' } ] });
+                tour.addStep({ id: 'url-input', title: 'Target Acquisition', text: 'Enter the full Network Address (URL) of the target website you wish to scrape data from here. Ensure it includes http:// or https://.', attachTo: { element: '#urlSection', on: 'bottom' } });
+                tour.addStep({ id: 'scrape-button', title: 'Initiate Scrape', text: 'Click this button to begin the scraping sequence. The system will navigate to the target URL and extract its content. Monitor progress via the modal.', attachTo: { element: '#scrapeBtnSection button', on: 'bottom' } });
+                tour.addStep({ id: 'analysis-prompt', title: 'Analysis Directive', text: 'After scraping, provide your directive (prompt) here for the AI Analysis Core. Specify what information to extract or how to structure the data (e.g., create a table with specific columns, summarize content). <strong>Note:</strong> This field is disabled until scraping is complete.', attachTo: { element: '#promptSection', on: 'top' } });
+                tour.addStep({ id: 'analyze-button', title: 'Execute Analysis', text: 'Once content is scraped and a prompt is provided, click here to send the data and directive to the AI for processing. <strong>Note:</strong> This button is disabled until scraping is complete.', attachTo: { element: '#analyzeBtnSection button', on: 'top' } });
+                if (document.querySelector('#cleanedContentHeader')) { tour.addStep({ id: 'cleaned-content', title: 'Sanitized Data Stream', text: 'If scraping was successful, you can expand this section to view the raw text content extracted and cleaned from the target page before AI analysis.', attachTo: { element: '#cleanedContentHeader', on: 'top' } }); }
+                if (document.querySelector('#resultsSection')) { tour.addStep({ id: 'results-section', title: 'Output Matrix', text: 'The results from the AI analysis will appear here. This might be a formatted table (if requested and successful) or preformatted text. Action buttons allow copying or exporting (for tables).', attachTo: { element: '#resultsSection', on: 'top' } }); }
+                tour.addStep({ id: 'clear-button', title: 'Purge Session Cache', text: 'Use this button to clear the stored URL, prompt, scraped content, and analysis results from your current session.', attachTo: { element: '#clearAllBtn', on: 'bottom' } });
+                tour.addStep({ id: 'outro', title: 'Tutorial Complete', text: 'Guidance protocol finished. You are now ready to operate the SC::NET_RUNNER interface. Engage!', buttons: [ { text: 'Prev <<', action: function() { return this.back(); }, classes: 'shepherd-button btn btn-sm btn-secondary' }, { text: 'Finish', action: function() { return this.complete(); }, classes: 'shepherd-button btn btn-sm btn-success' } ] });
+                tour.on('cancel', () => showToast('Tutorial protocol aborted.', 'warning')); tour.on('complete', () => showToast('Guidance protocol complete. Interface operational.', 'info'));
+                if (!Shepherd.activeTour) { tour.start(); } else { console.log("[TOUR] Another tour is already active."); }
+            });
+        } else { console.warn("[SYS_WARN] Start tour button (#startTourBtn) not found."); }
+
+    }); // End document.ready
+
+    // Debounce function (Keep unchanged)
+    function debounce(func, wait) { let timeout; return function executedFunction(...args) { const later = () => { clearTimeout(timeout); func(...args); }; clearTimeout(timeout); timeout = setTimeout(later, wait); }; }
+
+    // Toast Function (Keep unchanged)
+    function showToast(message, type = 'info') { console.log(`[TOAST::${type.toUpperCase()}] ${message}`); let toastPlacement = document.getElementById('toastPlacement'); if (!toastPlacement) { console.error("[SYS_ERR] Toast container #toastPlacement missing!"); return; } const toastId = 'toast-' + Date.now() + Math.random().toString(36).substring(2, 7); let iconHtml = '', bgClass = '', headerText = ''; switch(type) { case 'success': bgClass = 'bg-success'; headerText = 'Success // Directive Complete'; iconHtml = '<i class="bi bi-check-circle-fill me-2"></i>'; break; case 'danger': bgClass = 'bg-danger'; headerText = 'Error // Alert'; iconHtml = '<i class="bi bi-exclamation-octagon-fill me-2"></i>'; break; case 'warning': bgClass = 'bg-warning'; headerText = 'Warning // System Anomaly'; iconHtml = '<i class="bi bi-exclamation-triangle-fill me-2"></i>'; break; case 'info': bgClass = 'bg-info'; headerText = 'Info // System Message'; iconHtml = '<i class="bi bi-info-circle-fill me-2"></i>'; break; default: bgClass = ''; headerText = 'Notification // Incoming Signal'; iconHtml = '<i class="bi bi-bell-fill me-2"></i>'; } const toastHtml = ` <div id="${toastId}" class="toast ${bgClass}" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="7000"> <div class="toast-header"> ${iconHtml}<strong class="me-auto">${headerText}</strong> <small>${new Date().toLocaleTimeString()}</small> <button type="button" class="btn-close ms-2" data-bs-dismiss="toast" aria-label="Close"></button> </div> <div class="toast-body"> ${message} </div> </div>`; toastPlacement.insertAdjacentHTML('beforeend', toastHtml); const toastElement = document.getElementById(toastId); if (toastElement) { const toast = new bootstrap.Toast(toastElement); toastElement.addEventListener('hidden.bs.toast', () => toastElement.remove(), { once: true }); toast.show(); } else { console.error(`[SYS_ERR] Failed to locate toast element ID ${toastId}. Render failed.`); } }
+</script>
+{% endblock %}

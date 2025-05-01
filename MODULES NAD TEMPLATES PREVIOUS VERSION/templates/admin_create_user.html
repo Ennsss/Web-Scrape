@@ -1,0 +1,261 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .admin-create-container { max-width: 600px; margin: 2rem auto; } /* Slightly narrower */
+    .admin-create-card {
+        /* Base card styles apply */
+        border-left: 3px solid var(--cp-accent-warning); /* Warning color accent */
+    }
+    .admin-create-card h2 {
+        color: var(--cp-accent-warning); /* Warning color title */
+        text-shadow: var(--cp-glow-warning);
+        font-size: 1.8rem; /* Match other headers */
+    }
+    .admin-create-card .btn-success {
+        width: 100%;
+        font-size: 1.2rem; /* Standard button size */
+        padding: 0.7rem; /* Standard button padding */
+        margin-top: 1rem;
+        /* Inherits base button styles */
+    }
+    .admin-create-card .form-text {
+        font-family: var(--cp-font-mono);
+        font-size: 0.8rem; /* Smaller help text */
+        color: var(--cp-text-muted);
+    }
+    /* Style for password requirements list */
+    .password-requirements {
+        font-size: 0.8rem;
+        font-family: var(--cp-font-mono);
+        color: var(--cp-text-muted);
+        list-style: none;
+        padding-left: 0;
+        margin-top: 0.5rem;
+    }
+    .password-requirements li { margin-bottom: 0.2rem; }
+    .password-requirements i { margin-right: 0.5em; }
+     /* Style to visually indicate valid/invalid state for requirements */
+    .password-requirements li.valid i { color: var(--cp-accent-success); }
+    .password-requirements li.invalid i { color: var(--cp-accent-danger); }
+    .password-requirements li.pending i { color: var(--cp-text-muted); }
+
+</style>
+
+<div class="admin-create-container">
+  <div class="card p-4 p-md-5 admin-create-card auth-card"> {# Use auth-card animation #}
+    <h2 class="mb-4"><i class="bi bi-person-plus-fill me-2"></i>Admin: Create User</h2> {# Simpler title #}
+    <form method="post" class="needs-validation" novalidate>
+      {# Username Input #}
+      <div class="mb-3"> {# Reduced margins #}
+        <label for="username" class="form-label">New Operator ID</label>
+        <input type="text" name="username" id="username" class="form-control" placeholder="Assign Operator Handle"
+               value="{{ username or '' }}" required pattern="\S(.*\S)?" autocomplete="off">
+        <div class="invalid-feedback">
+          Valid Operator ID required (no leading/trailing spaces).
+        </div>
+      </div>
+
+      {# Password Input #}
+      <div class="mb-3">
+        <label for="password" class="form-label">Initial Passcode</label>
+        {# REMOVED pattern attribute - validation moved to JS #}
+        <input type="password" name="password" id="password" class="form-control"
+               placeholder="Set Security Code" required minlength="8"
+               autocomplete="new-password">
+        {# Detailed password requirements list - status updated by JS #}
+        <ul class="password-requirements">
+            <li id="req-length" class="pending"><i class="bi bi-x-circle"></i> Minimum 8 characters</li>
+            <li id="req-digit" class="pending"><i class="bi bi-x-circle"></i> At least one number (0-9)</li>
+            <li id="req-special" class="pending"><i class="bi bi-x-circle"></i> At least one special character (!@#$%^&*(),.?":{}|<>)</li>
+        </ul>
+        <div class="invalid-feedback" id="password-feedback">
+          Passcode is required and must meet complexity requirements.
+        </div>
+      </div>
+
+      {# Confirm Password Input #}
+      <div class="mb-3">
+        <label for="confirm_password" class="form-label">Confirm Passcode</label>
+        <input type="password" name="confirm_password" id="confirm_password" class="form-control" placeholder="Verify Security Code" required autocomplete="new-password">
+         <div class="invalid-feedback" id="confirm-password-feedback">
+           Passcode verification required.
+         </div>
+      </div>
+
+      {# Role Selection #}
+      <div class="mb-3">
+         <label for="role" class="form-label">Access Level</label>
+         <select name="role" id="role" class="form-select">
+             <option value="user" {% if (role or 'user') == 'user' %}selected{% endif %}>Operator (Standard)</option>
+             <option value="admin" {% if role == 'admin' %}selected{% endif %}>Administrator (Elevated)</option>
+         </select>
+         <div class="form-text text-muted small mt-1">Assign appropriate access level.</div>
+      </div>
+
+      {# Submit Button #}
+      <div class="d-grid">
+        {# Uses btn-success base style #}
+        <button type="submit" class="btn btn-success">
+            <i class="bi bi-check-circle-fill me-1"></i> Provision Account
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{# JS Validation Script Modified for explicit password checks #}
+<script>
+(function () {
+  'use strict'
+  const forms = document.querySelectorAll('.needs-validation');
+  const passwordInput = document.getElementById('password');
+  const confirmPasswordInput = document.getElementById('confirm_password');
+  const passwordFeedback = document.getElementById('password-feedback');
+  const confirmPasswordFeedback = document.getElementById('confirm-password-feedback');
+
+  // Requirement elements
+  const reqLength = document.getElementById('req-length');
+  const reqDigit = document.getElementById('req-digit');
+  const reqSpecial = document.getElementById('req-special');
+
+  // Regex patterns for validation
+  const digitRegex = /\d/;
+  // Use HTML entities in the JS string for consistency, though not strictly necessary here
+  const specialCharRegex = /[!@#$%^&*(),.?":{}|<>]/;
+
+  // Function to update visual requirement indicators
+  function updateRequirementStatus(element, isValid) {
+      if (!element) return;
+      element.classList.remove('valid', 'invalid', 'pending');
+      if (isValid === true) {
+          element.classList.add('valid');
+          element.querySelector('i').className = 'bi bi-check-circle-fill';
+      } else if (isValid === false) {
+          element.classList.add('invalid');
+          element.querySelector('i').className = 'bi bi-x-circle-fill';
+      } else { // Pending state if input is empty
+          element.classList.add('pending');
+          element.querySelector('i').className = 'bi bi-x-circle';
+      }
+  }
+
+  // Function to validate password complexity
+  function validatePasswordComplexity(password) {
+      const errors = [];
+      let isLengthValid = null;
+      let isDigitValid = null;
+      let isSpecialValid = null;
+
+      if (password) { // Only validate if there's input
+          isLengthValid = password.length >= 8;
+          isDigitValid = digitRegex.test(password);
+          isSpecialValid = specialCharRegex.test(password);
+
+          if (!isLengthValid) errors.push("Minimum 8 characters");
+          if (!isDigitValid) errors.push("At least one number");
+          if (!isSpecialValid) errors.push("At least one special character");
+      }
+
+      // Update visual list
+      updateRequirementStatus(reqLength, isLengthValid);
+      updateRequirementStatus(reqDigit, isDigitValid);
+      updateRequirementStatus(reqSpecial, isSpecialValid);
+
+      // Set custom validity message
+      if (errors.length > 0) {
+          passwordInput.setCustomValidity("Password must contain: " + errors.join(', ') + ".");
+          return false; // Invalid
+      } else if (!password && passwordInput.required) {
+          passwordInput.setCustomValidity("Passcode is required."); // Standard required message if empty
+          return false; // Invalid if required and empty
+      } else {
+          passwordInput.setCustomValidity(""); // Valid
+          return true; // Valid
+      }
+  }
+
+  // Function to check if passwords match
+  function checkPasswordMatch() {
+      if (!passwordInput || !confirmPasswordInput) return; // Elements not found
+
+      if (confirmPasswordInput.value && passwordInput.value !== confirmPasswordInput.value) {
+          confirmPasswordInput.setCustomValidity("Passcodes do not match.");
+          if (confirmPasswordFeedback) confirmPasswordFeedback.textContent = "Passcodes do not match.";
+      } else if (!confirmPasswordInput.value && confirmPasswordInput.required) {
+           confirmPasswordInput.setCustomValidity("Passcode confirmation is required.");
+           if (confirmPasswordFeedback) confirmPasswordFeedback.textContent = "Passcode confirmation is required.";
+      }
+      else {
+          confirmPasswordInput.setCustomValidity("");
+          if (confirmPasswordFeedback) confirmPasswordFeedback.textContent = "Passcode verification required."; // Reset to default
+      }
+  }
+
+  // Add event listeners for dynamic feedback
+  if (passwordInput) {
+      passwordInput.addEventListener('input', () => {
+          validatePasswordComplexity(passwordInput.value);
+          // Also re-check match if confirm password has a value
+          if (confirmPasswordInput.value) {
+              checkPasswordMatch();
+          }
+      });
+       // Check on blur as well
+       passwordInput.addEventListener('blur', () => {
+           validatePasswordComplexity(passwordInput.value);
+       });
+       // Initial check on load if value exists (e.g., after failed submission)
+       validatePasswordComplexity(passwordInput.value);
+  }
+
+  if (confirmPasswordInput) {
+      confirmPasswordInput.addEventListener('input', checkPasswordMatch);
+       confirmPasswordInput.addEventListener('blur', checkPasswordMatch);
+        // Initial check on load if value exists
+       checkPasswordMatch();
+  }
+
+
+  // Add submit listener to all forms with 'needs-validation'
+  Array.prototype.slice.call(forms)
+    .forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        // Run our custom validation functions first
+        let isPasswordComplex = true;
+        if (passwordInput) {
+            isPasswordComplex = validatePasswordComplexity(passwordInput.value);
+        }
+        checkPasswordMatch(); // Check match again on submit
+
+        // Now check the overall form validity (includes our custom checks + standard ones like 'required')
+        if (!form.checkValidity()) {
+          event.preventDefault();
+          event.stopPropagation();
+          console.warn("[VALIDATION] User provisioning data incomplete or invalid.");
+
+          // Provide more specific feedback based on which custom check failed
+          let errorMsg = "Validation Error: Please correct the highlighted fields.";
+          if (passwordInput && !isPasswordComplex) {
+             errorMsg = passwordInput.validationMessage || "Validation Error: Passcode does not meet security requirements.";
+             if (passwordFeedback) passwordFeedback.textContent = passwordInput.validationMessage; // Show specific error
+          } else if (confirmPasswordInput && !confirmPasswordInput.checkValidity()) {
+             errorMsg = confirmPasswordInput.validationMessage || "Validation Error: Passcode confirmation failed.";
+          }
+          showToast(errorMsg, "warning");
+
+        } else {
+            console.log("[ADMIN] Submitting new user provisioning request...");
+            // Optional: disable submit button here to prevent double-clicks
+            form.querySelector('button[type="submit"]').disabled = true;
+        }
+
+        form.classList.add('was-validated');
+      }, false);
+    });
+
+     console.log("[SYS] Admin provisioning interface validation online (JS Enhanced).");
+})()
+</script>
+{% endblock %}

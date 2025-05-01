@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .login-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: calc(75vh - 60px);
+    }
+    .login-card {
+        max-width: 420px; width: 100%; position: relative;
+        animation: fadeInUp 0.6s ease-out forwards, floatAnim 7s ease-in-out infinite alternate;
+        opacity: 0;
+        /* Base card styles apply */
+        border-left: 3px solid var(--cp-accent-yellow); /* CHANGED: Cyberpunk Yellow accent */
+    }
+    .login-card h2 {
+        text-align: center; margin-bottom: 1.8rem;
+        font-size: 2rem;
+        color: var(--cp-accent-yellow); /* CHANGED: Cyberpunk Yellow header */
+        text-shadow: var(--cp-glow-yellow); /* CHANGED: Cyberpunk Yellow glow */
+    }
+     .login-card .form-control { font-size: 1rem; padding: 0.8rem 1rem; }
+     .login-card .input-group-text {
+         padding: 0.8rem 0.9rem; background: var(--cp-bg-secondary);
+         border-color: var(--cp-border-secondary);
+         color: var(--cp-accent-yellow); /* CHANGED: Cyberpunk Yellow icon */
+         border-radius: 2px 0 0 2px;
+     }
+    .login-card .btn-primary { /* Keep Login button Red (from base.html) */
+        width: 100%; font-size: 1.2rem;
+        padding: 0.7rem; margin-top: 0.8rem;
+    }
+     .login-card .account-request-info {
+         text-align: center; margin-top: 1.5rem; padding-top: 1rem;
+         border-top: 1px dashed var(--cp-border-secondary);
+         font-family: var(--cp-font-mono); font-size: 0.85rem;
+         color: var(--cp-text-muted);
+     }
+      .login-card .account-request-info a {
+         color: var(--cp-accent-secondary); /* Keep link Cyan */
+         text-decoration: none;
+      }
+       .login-card .account-request-info a:hover {
+          text-shadow: var(--cp-glow-secondary);
+          color: var(--cp-accent-white); text-decoration: underline;
+       }
+
+    @keyframes floatAnim { 0% { transform: translateY(0px); } 50% { transform: translateY(-8px); } 100% { transform: translateY(0px); } }
+</style>
+
+<div class="login-container">
+  <div class="card p-4 p-md-5 login-card auth-card">
+    <h2><i class="bi bi-fingerprint me-2"></i>Operator Login</h2>
+    <form method="post" class="needs-validation" novalidate>
+      <div class="mb-3">
+        <label for="username" class="form-label">Operator ID</label>
+        <div class="input-group has-validation">
+            <span class="input-group-text"><i class="bi bi-person"></i></span>
+            <input type="text" name="username" id="username" class="form-control" placeholder="Enter Handle" required>
+            <div class="invalid-feedback">
+                Operator ID required.
+            </div>
+        </div>
+      </div>
+      <div class="mb-3">
+        <label for="password" class="form-label">Passcode</label>
+         <div class="input-group has-validation">
+             <span class="input-group-text"><i class="bi bi-key"></i></span>
+            <input type="password" name="password" id="password" class="form-control" placeholder="Enter Security Code" required>
+            <div class="invalid-feedback">
+                Security passcode required.
+            </div>
+         </div>
+      </div>
+      <div class="d-grid">
+        <button type="submit" class="btn btn-primary">Authenticate</button>
+      </div>
+    </form>
+
+    {# Account Request Information #}
+    {% if show_account_info %}
+    <div class="account-request-info">
+      <p class="mb-0">
+        <i class="bi bi-question-circle me-1"></i>Need Credentials? Access Restricted.<br>
+        Request via secure channel: <a href="mailto:admin@example.com?subject=SC::NET Access Request" title="Submit Secure Request">scraping_net_runners@gmail.com</a>.
+      </p>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{# JS Validation Script Unchanged #}
+<script>
+(function () {
+  'use strict'
+  var forms = document.querySelectorAll('.needs-validation')
+  Array.prototype.slice.call(forms)
+    .forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        if (!form.checkValidity()) {
+          event.preventDefault()
+          event.stopPropagation()
+           console.warn("[VALIDATION] Authentication credentials incomplete.");
+           showToast("Authentication Failed: Input fields require valid data.", "warning"); // Uses base warning color (Orange)
+        }
+        form.classList.add('was-validated')
+      }, false)
+    })
+     console.log("[SYS] Authentication interface validation online.");
+})()
+</script>
+{% endblock %}

@@ -1,0 +1,436 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+  /* --- Home Page :: Overdrive Light Mode Injection & Yellow Overhaul --- */
+
+  /* --- Inherit Dark Mode Base from base.html (including --cp-accent-yellow) --- */
+
+  /* --- Define Overdrive Light Mode Variables (Replacing Cyan/Violet with Yellow) --- */
+  :root.light {
+      --home-red: #d9003a; /* Keep Red */
+      --home-yellow: #c7a000; /* NEW Light Mode Yellow */
+      --home-dark-yellow: #a88a00; /* Darker yellow accent */
+      /* --home-violet: #9d00e6; REMOVED */
+      /* --home-cyan: #006cb3; REMOVED */
+      /* --home-dark-cyan: #008080; REMOVED */
+      --home-bg-deep: #f0f4fd; /* Lighter base */
+      --home-bg-mid: #ffffff;  /* White cards/elements */
+      --home-bg-light: #e8eefc; /* Slightly off-white accents */
+      --home-text-primary: #050818; /* Dark text */
+      --home-text-secondary: #3a4a78; /* Muted dark text */
+      --home-text-muted-light: #6878a0; /* Muted for help text */
+      --home-glow-red: 0 0 6px rgba(217, 0, 58, 0.4);
+      --home-glow-yellow: 0 0 6px rgba(199, 160, 0, 0.3); /* Yellow glow */
+      /* --home-glow-violet: 0 0 6px rgba(157, 0, 230, 0.4); REMOVED */
+      /* --home-glow-cyan: 0 0 6px rgba(0, 108, 179, 0.4); REMOVED */
+  }
+
+  /* --- Hero Section Styling --- */
+  .hero {
+    position: relative;
+    min-height: calc(100vh - 60px);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; padding: 2rem;
+    /* Dark Mode Default Background (Inherited) */
+    background: radial-gradient(ellipse at bottom, var(--cp-bg-secondary) 0%, var(--cp-bg-primary) 70%);
+    color: var(--cp-text-primary);
+    transition: background-color 0.3s ease; /* Smooth theme transition */
+  }
+  :root.light .hero { /* Light Mode Override */
+    background: linear-gradient(180deg, var(--home-bg-light) 0%, var(--home-bg-deep) 100%); /* Light gradient */
+    color: var(--home-text-primary);
+  }
+
+  /* Matrix Canvas Styling (JS handles colors) */
+  #matrixCanvas {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    z-index: 0;
+    opacity: 0.4; /* Dark mode default opacity */
+    mix-blend-mode: screen; /* Dark mode default blend */
+    transition: opacity 0.3s ease, mix-blend-mode 0.3s ease;
+  }
+  :root.light #matrixCanvas { /* Light Mode Override */
+     opacity: 0.35; /* Adjust opacity for light bg */
+     mix-blend-mode: multiply; /* Better blend on light */
+  }
+
+  .hero-content {
+    position: relative; z-index: 1;
+    text-align: center;
+    padding: 2.5rem 3rem;
+    /* Dark Mode Default (Inherited) */
+    background: rgba(13, 17, 31, 0.75);
+    backdrop-filter: blur(6px);
+    border: 1px solid var(--cp-border-primary); /* Cyan border remains for contrast */
+    border-radius: 3px;
+    max-width: 800px; margin: 0 auto;
+    box-shadow: var(--cp-shadow-diffuse);
+    animation: fadeInUp 1s cubic-bezier(0.165, 0.84, 0.44, 1) forwards;
+    transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+   :root.light .hero-content { /* Light Mode Override */
+      background: rgba(255, 255, 255, 0.8); /* Semi-transparent white */
+      backdrop-filter: blur(4px);
+      border: 1px solid var(--home-yellow); /* CHANGED: Yellow border */
+      box-shadow: 0 5px 15px rgba(199, 160, 0, 0.1); /* CHANGED: Yellow shadow */
+   }
+
+  .hero h1 {
+    font-size: clamp(2.8rem, 5.5vw, 4rem);
+    font-weight: 700; margin-bottom: 1rem;
+    /* Dark Mode Default */
+    color: var(--cp-accent-white);
+    text-shadow: 0 0 10px var(--cp-accent-primary); /* Red glow in dark mode */
+    letter-spacing: 1.5px;
+    transition: color 0.3s ease, text-shadow 0.3s ease;
+    display: inline-block; /* Needed for JS effect */
+    min-height: 1.2em; /* Prevent layout shift during scramble */
+  }
+   :root.light .hero h1 { /* Light Mode Override */
+      color: var(--home-red); /* Keep Overdrive Red */
+      text-shadow: var(--home-glow-red); /* Red glow */
+   }
+
+  .hero p.lead {
+    font-family: var(--cp-font-mono);
+    font-size: clamp(1rem, 1.8vw, 1.2rem);
+    margin-bottom: 2rem;
+    /* Dark Mode Default */
+    color: var(--cp-text-secondary);
+    max-width: 600px; margin-left: auto; margin-right: auto;
+    line-height: 1.6;
+     transition: color 0.3s ease;
+  }
+   :root.light .hero p.lead { /* Light Mode Override */
+       color: var(--home-text-secondary); /* Use specific light secondary */
+   }
+
+  /* Engage Button uses base.html .btn-primary styling */
+  .hero .btn-engage {
+    font-size: 1.3rem; padding: 0.7rem 2.2rem;
+    /* Base styles will apply (.btn-primary uses Red) */
+  }
+   :root.light .hero .btn-engage { /* Light Mode Override for Engage Button */
+      /* Keep using base primary button style (Blue in light mode) */
+      --btn-color: var(--cp-accent-primary); /* Use light mode base blue */
+      color: var(--cp-accent-primary);
+      border-color: var(--cp-accent-primary);
+   }
+    :root.light .hero .btn-engage:hover {
+        color: var(--cp-text-inverse) !important; /* White text on hover */
+        border-color: var(--cp-accent-primary);
+    }
+
+
+  /* --- Features Section Styling --- */
+  .features-section { padding: 4rem 1rem; background: linear-gradient(rgba(13, 17, 31, 0.95), rgba(13, 17, 31, 0.95)), url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60' viewBox='0 0 60 60'%3E%3Cg fill='%23ffee50' fill-opacity='0.04'%3E%3Cpath d='M0 30 L30 0 L60 30 L30 60 Z'/%3E%3C/g%3E%3C/svg%3E"); color: var(--cp-text-primary); border-top: 1px solid var(--cp-border-secondary); border-bottom: 1px solid var(--cp-border-secondary); transition: background 0.3s ease, border-color 0.3s ease; } /* CHANGED: Yellow diamond background */
+   :root.light .features-section { background: var(--home-bg-light); color: var(--home-text-primary); border-color: rgba(199, 160, 0, 0.2); } /* CHANGED: Yellow border */
+   .features-section h2 { text-align: center; margin-bottom: 1rem; color: var(--cp-accent-secondary); text-shadow: var(--cp-glow-secondary); transition: color 0.3s ease, text-shadow 0.3s ease; } /* Cyan in Dark */
+    :root.light .features-section h2 { color: var(--home-yellow); text-shadow: var(--home-glow-yellow); } /* CHANGED: Yellow in Light */
+   .features-section .lead { text-align: center; margin-bottom: 3rem; font-family: var(--cp-font-mono); color: var(--cp-text-secondary); font-size: 1rem; transition: color 0.3s ease; }
+    :root.light .features-section .lead { color: var(--home-text-secondary); }
+  .feature-card { background-color: rgba(20, 26, 45, 0.8); backdrop-filter: blur(5px); border: 1px solid var(--cp-border-secondary); border-radius: 3px; padding: 2rem 1.5rem; text-align: center; transition: var(--cp-transition-medium); position: relative; overflow: hidden; margin-bottom: 2rem; height: 100%; transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, transform 0.3s ease; }
+  .feature-card::before { content: ''; position: absolute; top: 0; left: 0; width: 0; height: 3px; background: var(--cp-accent-primary); transition: width 0.3s ease-out, background-color 0.3s ease; } /* Red in Dark */
+   :root.light .feature-card { background-color: var(--home-bg-mid); border: 1px solid rgba(199, 160, 0, 0.2); box-shadow: 0 4px 10px rgba(0, 0, 30, 0.05); backdrop-filter: none; } /* CHANGED: Yellow border */
+    :root.light .feature-card::before { background: var(--home-yellow); } /* CHANGED: Yellow in Light */
+  .feature-card:hover { transform: translateY(-6px); border-color: var(--cp-accent-primary); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4), var(--cp-shadow-inset); } /* Red in Dark */
+   :root.light .feature-card:hover { border-color: var(--home-yellow); box-shadow: 0 8px 20px rgba(199, 160, 0, 0.15); } /* CHANGED: Yellow in Light */
+   .feature-card:hover::before { width: 100%; }
+  .feature-card i { font-size: 3rem; color: var(--cp-accent-primary); margin-bottom: 1rem; text-shadow: var(--cp-glow-primary); transition: var(--cp-transition-medium); display: block; transition: color 0.3s ease, text-shadow 0.3s ease, transform 0.3s ease; } /* Red in Dark */
+   :root.light .feature-card i { color: var(--home-yellow); text-shadow: var(--home-glow-yellow); } /* CHANGED: Yellow in Light */
+  .feature-card:hover i { color: var(--cp-accent-white); text-shadow: none; transform: scale(1.1); } /* White in Dark */
+   :root.light .feature-card:hover i { color: var(--home-red); text-shadow: var(--home-glow-red); transform: scale(1.1); } /* Red in Light on hover */
+  .feature-card h3 { font-size: 1.5rem; margin-bottom: 0.6rem; color: var(--cp-text-primary); font-weight: 600; font-family: var(--cp-font-ui); transition: color 0.3s ease; }
+   :root.light .feature-card h3 { color: var(--home-text-primary); }
+  .feature-card p { font-size: 0.9rem; color: var(--cp-text-secondary); font-family: var(--cp-font-mono); line-height: 1.5; transition: color 0.3s ease; }
+   :root.light .feature-card p { color: var(--home-text-secondary); }
+
+  /* --- Updates Section Styling --- */
+  .updates-section { padding: 4rem 1rem; background-color: var(--cp-bg-primary); transition: background-color 0.3s ease; }
+   :root.light .updates-section { background-color: var(--home-bg-deep); }
+  .updates-section h2 { text-align: center; margin-bottom: 1rem; color: var(--cp-accent-primary); text-shadow: var(--cp-glow-primary); transition: color 0.3s ease, text-shadow 0.3s ease; } /* Red in Dark */
+   :root.light .updates-section h2 { color: var(--home-yellow); text-shadow: var(--home-glow-yellow); } /* CHANGED: Yellow in Light */
+  .updates-section .lead { text-align: center; margin-bottom: 3rem; font-family: var(--cp-font-mono); color: var(--cp-text-secondary); font-size: 1rem; transition: color 0.3s ease; }
+    :root.light .updates-section .lead { color: var(--home-text-secondary); }
+  .update-card { border-left: 3px solid var(--cp-accent-yellow); transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease; } /* CHANGED: Yellow in Dark */
+   :root.light .update-card { background-color: var(--home-bg-mid); border: 1px solid rgba(217, 0, 58, 0.15); border-left: 3px solid var(--home-red); box-shadow: 0 4px 10px rgba(0, 0, 30, 0.05); } /* Red in Light */
+  .update-card:hover { border-color: var(--cp-accent-yellow); border-left-color: var(--cp-accent-yellow); transform: translateY(-4px); } /* CHANGED: Yellow in Dark */
+   :root.light .update-card:hover { border-color: var(--home-red); border-left-color: var(--home-red); transform: translateY(-4px); box-shadow: 0 6px 15px rgba(217, 0, 58, 0.1); } /* Red in Light */
+  .update-card .card-title { color: var(--cp-accent-yellow); font-size: 1.3rem; text-shadow: none; font-weight: 600; transition: color 0.3s ease; } /* CHANGED: Yellow in Dark */
+   :root.light .update-card .card-title { color: var(--home-red); } /* Red in Light */
+  .update-card .card-subtitle { font-size: 0.75rem; color: var(--cp-text-muted); margin-bottom: 0.8rem; text-transform: uppercase; letter-spacing: 0.8px; transition: color 0.3s ease; }
+    :root.light .update-card .card-subtitle { color: var(--home-text-muted-light); }
+  .update-card .card-text { font-family: var(--cp-font-mono); font-size: 0.9rem; color: var(--cp-text-primary); transition: color 0.3s ease; }
+   :root.light .update-card .card-text { color: var(--home-text-primary); }
+  .update-card .btn { margin-top: 1rem; padding: 0.4rem 1rem; font-size: 0.9rem; }
+   /* Light Mode Button Overrides within Updates Section */
+   /* Primary uses Red (Dark) / Blue (Light) - from Base */
+   :root.light .updates-section .btn-primary { --btn-color: var(--cp-accent-primary); color: var(--cp-accent-primary); border-color: var(--cp-accent-primary); }
+    :root.light .updates-section .btn-primary:hover { color: var(--cp-text-inverse) !important; border-color: var(--cp-accent-primary); }
+   /* Secondary uses Cyan (Dark) / Orange (Light) - from Base */
+   :root.light .updates-section .btn-secondary { --btn-color: var(--cp-accent-secondary); color: var(--cp-accent-secondary); border-color: var(--cp-accent-secondary); }
+    :root.light .updates-section .btn-secondary:hover { color: var(--cp-text-inverse) !important; border-color: var(--cp-accent-secondary); }
+   /* Info uses Yellow (Dark/Light) - from Base */
+   :root.light .updates-section .btn-info { --btn-color: var(--cp-accent-yellow); color: var(--cp-accent-yellow); border-color: var(--cp-accent-yellow); }
+    :root.light .updates-section .btn-info:hover { color: var(--cp-black) !important; border-color: var(--cp-accent-yellow); }
+   /* Muted text */
+   :root.light .updates-section .text-muted small { color: var(--home-text-muted-light) !important; border: 1px dashed var(--home-text-muted-light); padding: 0.2rem 0.5rem; border-radius: 2px; }
+   :root.light .updates-section .text-muted i { color: var(--home-text-muted-light); }
+
+  /* Animations (Keep existing ones) */
+  @keyframes fadeInUp { from { opacity: 0; transform: translate3d(0, 40px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+  .animate-fade-in-up { animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; opacity: 0; }
+
+</style>
+
+<!-- Hero Section -->
+<div class="hero" id="hero">
+  <canvas id="matrixCanvas"></canvas>
+  <div class="hero-content">
+    <h1 id="hero-main-title">Welcome, Operator {{ session.get('username', 'Unit') }}.</h1> {# Added ID for JS targeting #}
+    <p class="lead animate-fade-in-up" style="animation-delay: 0.2s;">SC::NET_RUNNER Interface Online. Systems Nominal. Awaiting Directives.</p> {# Delayed fade-in #}
+    {# Apply btn-primary for color, base style handles hover/look (Red-Dark / Blue-Light) #}
+    <a href="{{ url_for('scraping.scrape') }}" class="btn btn-primary btn-engage animate-fade-in-up" style="animation-delay: 0.4s;"><i class="bi bi-terminal me-2"></i>Engage Interface</a> {# Delayed fade-in #}
+  </div>
+</div>
+
+<!-- Features Section -->
+<div class="features-section">
+  <div class="container">
+    <h2 class="mb-3 animate-fade-in-up" style="animation-delay: 0.1s;">System Capabilities</h2>
+    <p class="lead mb-5 animate-fade-in-up" style="animation-delay: 0.2s;">Core protocols for network data acquisition and analysis.</p>
+    <div class="row justify-content-center">
+      <div class="col-lg-4 col-md-6 mb-4 animate-fade-in-up" style="animation-delay: 0.3s;">
+        <div class="feature-card">
+          <i class="bi bi-lightning-charge"></i>
+          <h3>Rapid Data Extraction</h3>
+          <p>Execute high-speed scraping protocols using optimized Selenium drivers for efficient data retrieval.</p>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6 mb-4 animate-fade-in-up" style="animation-delay: 0.4s;">
+        <div class="feature-card">
+          <i class="bi bi-shield-shaded"></i>
+          <h3>Stealth Navigation</h3>
+          <p>Employ user-agent randomization and timing adjustments for low-signature network traversal.</p>
+        </div>
+      </div>
+      <div class="col-lg-4 col-md-6 mb-4 animate-fade-in-up" style="animation-delay: 0.5s;">
+        <div class="feature-card">
+          <i class="bi bi-cpu"></i>
+          <h3>AI-Powered Parsing</h3>
+          <p>Utilize integrated AI (SC AI Protocol) for intelligent content summarization and structured data generation.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Updates Section -->
+<div class="updates-section">
+    <div class="container">
+        <h2 class="mb-3 animate-fade-in-up" style="animation-delay: 0.1s;">System Log</h2>
+        <p class="lead mb-5 animate-fade-in-up" style="animation-delay: 0.2s;">Recent updates and operational notices.</p>
+        <div class="row justify-content-center">
+            <!-- Update Item 1 -->
+            <div class="col-md-6 col-lg-4 mb-4 animate-fade-in-up" style="animation-delay: 0.3s;">
+                <div class="card update-card h-100">
+                    <div class="card-body d-flex flex-column">
+                        <h5 class="card-title"><i class="bi bi-stars me-2"></i>AI Core Update</h5>
+                        <h6 class="card-subtitle">LOG.DATE: 4.05.2025</h6>
+                        <p class="card-text flex-grow-1">Improved prompt adherence for HTML table generation and error handling routines.</p>
+                        {# Use btn-primary (Red-Dark / Blue-Light) #}
+                        <a href="{{ url_for('scraping.scrape') }}" class="btn btn-sm btn-primary mt-auto align-self-start"><i class="bi bi-arrow-right-short"></i>Interface</a>
+                    </div>
+                </div>
+            </div>
+            <!-- Update Item 2 -->
+            <div class="col-md-6 col-lg-4 mb-4 animate-fade-in-up" style="animation-delay: 0.4s;">
+                <div class="card update-card h-100">
+                     <div class="card-body d-flex flex-column">
+                        <h5 class="card-title"><i class="bi bi-person-badge me-2"></i>Security Protocol: Role Matrix</h5>
+                         <h6 class="card-subtitle">LOG.DATE: 3.30.2025</h6>
+                        <p class="card-text flex-grow-1">Admin/User role segregation implemented. Admin Console restricted to authorized personnel for user management.</p>
+                        {% if session.get('role') == 'admin' %}
+                           {# Use btn-secondary (Cyan-Dark / Orange-Light) #}
+                           <a href="{{ url_for('auth.admin_create_user') }}" class="btn btn-sm btn-secondary mt-auto align-self-start"><i class="bi bi-arrow-right-short"></i>Admin Console</a>
+                        {% else %}
+                           <span class="text-muted mt-auto align-self-start"><small><i class="bi bi-slash-circle me-1"></i>ACCESS DENIED</small></span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <!-- Update Item 3 -->
+            <div class="col-md-6 col-lg-4 mb-4 animate-fade-in-up" style="animation-delay: 0.5s;">
+                 <div class="card update-card h-100">
+                     <div class="card-body d-flex flex-column">
+                        <h5 class="card-title"><i class="bi bi-power me-2"></i>System Online: SC::NET_RUNNER</h5>
+                         <h6 class="card-subtitle">LOG.DATE: 3.15.2025</h6>
+                        <p class="card-text flex-grow-1">Mainframe initialized. Scraping and Analysis cores operational. Awaiting operator input. Network link stable.</p>
+                         {# Use btn-info (Yellow-Dark / Yellow-Light) #}
+                         <a href="{{ url_for('scraping.about_us') }}" class="btn btn-sm btn-info mt-auto align-self-start"><i class="bi bi-arrow-right-short"></i>View Crew</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+{# Matrix Script - UPDATED with Glitching Yellow #}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const canvas = document.getElementById('matrixCanvas');
+        if (!canvas) { console.warn("[SYS_WARN] Matrix canvas renderer offline."); return; }
+        const ctx = canvas.getContext('2d');
+
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        const matrixChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-=<>*{}[]()/?!@#$%^&*;:|~ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ█▓▒░?_!'.split('');
+        const glitchChars = '█▓▒░?_!*#$'.split(''); // Characters for glitch effect
+        const fontSize = 13;
+        let columns = Math.floor(width / fontSize);
+        let drops = [];
+
+        // Glitch parameters
+        const glitchCharProbability = 0.006; // Slightly higher chance for hero matrix
+        const glitchPosProbability = 0.004;
+        const glitchHighlightProbability = 0.015;
+
+        function resetDrops() {
+             drops = [];
+             columns = Math.floor(width / fontSize);
+             for(let i = 0; i < columns; i++) {
+                 drops.push(Math.random() * -height / fontSize * 1.5);
+             }
+        }
+        resetDrops();
+
+        let matrixBgColor, matrixRainColor, matrixHighlightColor;
+        let currentTheme = document.documentElement.classList.contains('light') ? 'light' : 'dark';
+
+        function getCssVariableValue(variableName) {
+            let value = getComputedStyle(document.documentElement).getPropertyValue(variableName);
+            return value ? value.trim() : null; // Return null if not found
+        }
+
+        function updateColors() {
+            currentTheme = document.documentElement.classList.contains('light') ? 'light' : 'dark';
+            ctx.font = `${fontSize}px 'Roboto Mono', monospace`;
+
+            if (currentTheme === 'light') {
+                matrixBgColor = getCssVariableValue('--home-bg-deep') || '#f0f4fd';
+                matrixRainColor = getCssVariableValue('--home-yellow') || '#c7a000'; // Light Yellow
+                matrixHighlightColor = getCssVariableValue('--home-red') || '#d9003a'; // Red highlight
+            } else { // Dark mode uses the base CP variables
+                matrixBgColor = getCssVariableValue('--cp-bg-primary') || '#020305';
+                matrixRainColor = getCssVariableValue('--cp-accent-yellow') || '#ffee50'; // Dark Yellow
+                matrixHighlightColor = getCssVariableValue('--cp-accent-white') || '#ffffff'; // Use White for highlight
+            }
+             console.log(`[MATRIX_HERO] Color palette updated for theme: ${currentTheme}. Rain: ${matrixRainColor}`);
+        }
+
+        function drawMatrix() {
+            // Background fill (slightly transparent)
+            ctx.fillStyle = currentTheme === 'dark'
+                 ? 'rgba(2, 3, 5, 0.1)' // Use near-black base with alpha
+                 : 'rgba(240, 244, 253, 0.1)'; // Light base with alpha
+            ctx.fillRect(0, 0, width, height);
+            ctx.font = `${fontSize}px 'Roboto Mono', monospace`;
+
+            for (let i = 0; i < drops.length; i++) {
+                 let text = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+                 let x = i * fontSize;
+                 let y = drops[i] * fontSize;
+                 let color = matrixRainColor;
+                 let alpha = 1.0;
+
+                 // --- Glitch Effects ---
+                 if (Math.random() < glitchCharProbability) { text = glitchChars[Math.floor(Math.random() * glitchChars.length)]; }
+                 if (Math.random() < glitchPosProbability) { x += Math.random() * 4 - 2; y += Math.random() * 4 - 2; alpha = 0.7 + Math.random() * 0.3; }
+                 if (Math.random() < glitchHighlightProbability) { color = matrixHighlightColor; alpha = 0.8 + Math.random() * 0.2; }
+                 // --- End Glitch Effects ---
+
+                 if (y > 0 && y < height) {
+                     // Normal highlight chance
+                     if (Math.random() > 0.965) { color = matrixHighlightColor; alpha = 1.0; }
+
+                     ctx.globalAlpha = alpha;
+                     ctx.fillStyle = color;
+                     ctx.fillText(text, x, y);
+                     ctx.globalAlpha = 1.0; // Reset alpha
+                 }
+
+                 // Reset drop position
+                 if (y > height && Math.random() > 0.99) {
+                     drops[i] = Math.random() * -height / fontSize / 4;
+                 }
+                 drops[i]++;
+            }
+        }
+
+        let animationFrameId;
+        function animate() { drawMatrix(); animationFrameId = requestAnimationFrame(animate); }
+        // Assume debounce is globally available from base.html
+        const handleResize = debounce(() => { cancelAnimationFrame(animationFrameId); width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight; resetDrops(); updateColors(); animate(); }, 150);
+        window.addEventListener('resize', handleResize);
+        window.addEventListener('themeChanged', (e) => { cancelAnimationFrame(animationFrameId); updateColors(); ctx.fillStyle = matrixBgColor; ctx.fillRect(0, 0, width, height); animate(); });
+        updateColors(); animate();
+        console.log("[MATRIX_HERO] Glitching renderer online.");
+    });
+
+    // --- Header Text Decode/Glitch Effect (Unchanged) ---
+    document.addEventListener('DOMContentLoaded', () => {
+        const heroTitle = document.getElementById('hero-main-title');
+        if (heroTitle) {
+            const originalText = heroTitle.textContent;
+            // Use a slightly different char set for variety maybe?
+            const chars = '█▓▒░<>-_\\/[]{}—=+*^?#$@%&01';
+            let intervalId = null;
+
+            const scrambleEffect = () => {
+                let iteration = 0;
+                clearInterval(intervalId);
+
+                intervalId = setInterval(() => {
+                    heroTitle.textContent = originalText
+                        .split("")
+                        .map((letter, index) => {
+                            if (index < iteration && originalText[index] !== ' ') {
+                                return originalText[index];
+                            }
+                            if (originalText[index] === ' ') return ' '; // Keep spaces
+                            return chars[Math.floor(Math.random() * chars.length)];
+                        })
+                        .join("");
+
+                    if (iteration >= originalText.length) {
+                        clearInterval(intervalId);
+                        heroTitle.textContent = originalText; // Ensure final text is correct
+                    }
+                    iteration += 1 / 1.5; // Reveal speed
+                }, 40); // Update frequency
+            };
+
+            // Function to trigger the effect (e.g., on load or periodically)
+            const triggerScramble = () => {
+                // Set to placeholder before starting to ensure it visually changes
+                heroTitle.textContent = originalText.split("").map(l => l === ' ' ? ' ' : chars[0]).join("");
+                setTimeout(scrambleEffect, 50); // Short delay before starting decode
+            };
+
+            // Trigger on load and maybe repeat
+            triggerScramble(); // Start immediately after DOM load
+            // Optional: Repeat effect periodically
+            // setInterval(triggerScramble, 10000 + Math.random() * 5000); // Repeat every 10-15s
+
+            console.log("[FX] Hero title decode effect initialized.");
+        } else {
+             console.warn("[FX_WARN] Hero title element (#hero-main-title) not found.");
+        }
+    });
+
+</script>
+{% endblock %}

@@ -1,0 +1,535 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    /* --- ABOUT US :: MAXIMUM OVERDRIVE PROTOCOL (YELLOW REVISION) --- */
+
+    /* --- Page-Specific Variables (Intense Cyberpunk Palette with Yellow) --- */
+    :root, :root.dark {
+        --od-red: #ff1b4b;          /* More vibrant red */
+        --od-violet: #ae00ff;       /* Punchy violet */
+        --od-yellow: #ffee50;       /* NEW Cyberpunk Yellow */
+        --od-dark-yellow: #b3a100;  /* NEW Darker Yellow for grid */
+        /* --od-cyan: #00f0ff;      REPLACED */
+        /* --od-dark-cyan: #00aab3; REPLACED */
+        --od-bg-deep: #01030a;      /* Near black */
+        --od-bg-mid: #0a0c1a;       /* Very dark blue/purple */
+        --od-bg-light: #121529;     /* Dark component bg */
+        --od-text-primary: #e5efff; /* Slightly brighter text */
+        --od-text-secondary: #a0b8d0;
+        --od-glow-red: 0 0 10px var(--od-red), 0 0 20px rgba(255, 27, 75, 0.7);
+        --od-glow-violet: 0 0 10px var(--od-violet), 0 0 20px rgba(174, 0, 255, 0.7);
+        --od-glow-yellow: 0 0 10px var(--od-yellow), 0 0 20px rgba(255, 238, 80, 0.7); /* NEW Yellow glow */
+        /* --od-glow-cyan: 0 0 10px var(--od-cyan), 0 0 20px rgba(0, 240, 255, 0.7); REPLACED */
+        --od-glow-white: 0 0 8px rgba(255, 255, 255, 0.8);
+    }
+
+    :root.light { /* Light Mode Adaptations (High Contrast Tech with Yellow) */
+        --od-red: #d9003a;
+        --od-violet: #9d00e6;
+        --od-yellow: #c7a000;       /* NEW Light Yellow */
+        --od-dark-yellow: #8f7400;  /* NEW Light Darker Yellow */
+        /* --od-cyan: #006cb3;      REPLACED */
+        /* --od-dark-cyan: #008080; REPLACED */
+        --od-bg-deep: #f0f4fd;
+        --od-bg-mid: #ffffff;
+        --od-bg-light: #e8eefc;
+        --od-text-primary: #050818;
+        --od-text-secondary: #3a4a78;
+        --od-glow-red: 0 0 6px rgba(217, 0, 58, 0.4);
+        --od-glow-violet: 0 0 6px rgba(157, 0, 230, 0.4);
+        --od-glow-yellow: 0 0 6px rgba(199, 160, 0, 0.4); /* NEW Light Yellow glow */
+        /* --od-glow-cyan: 0 0 6px rgba(0, 108, 179, 0.4); REPLACED */
+        --od-glow-white: 0 0 5px rgba(0, 0, 0, 0.3);
+    }
+
+    /* --- Overall Page Setup --- */
+    .overdrive-container {
+        background-color: var(--od-bg-deep);
+        color: var(--od-text-primary);
+        min-height: 100vh;
+        padding: 2rem 0 5rem 0;
+        overflow: hidden; /* Contain absolute elements */
+        position: relative; /* Stacking context */
+    }
+
+    /* --- Dynamic Background Layers --- */
+    .overdrive-container::before,
+    .overdrive-container::after {
+        content: '';
+        position: fixed; /* Fixed to viewport */
+        top: 0; left: 0; right: 0; bottom: 0;
+        pointer-events: none;
+        z-index: 0;
+    }
+    /* Layer 1: Animated Grid (CHANGED: Dark Yellow Lines) */
+    .overdrive-container::before {
+        background-image:
+            linear-gradient(var(--od-dark-yellow) 1px, transparent 1px),
+            linear-gradient(90deg, var(--od-dark-yellow) 1px, transparent 1px);
+        background-size: 35px 35px;
+        opacity: 0.1;
+        animation: bgScroll 45s linear infinite;
+    }
+    /* Layer 2: Pulsating Hex Grid (CHANGED: Yellow Fill) */
+    .overdrive-container::after {
+         /* Subtle SVG Hex pattern - CHANGED fill to Yellow */
+         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='46.18' viewBox='0 0 40 46.18'%3E%3Cpolygon points='30 0 40 11.54 30 23.09 10 23.09 0 11.54 10 0 30 0' fill='%23ffee50' fill-opacity='0.03'/%3E%3Cpolygon points='10 23.09 30 23.09 40 34.63 30 46.18 10 46.18 0 34.63 10 23.09' fill='%23ffee50' fill-opacity='0.03'/%3E%3C/svg%3E");
+         background-size: 80px; /* Larger pattern */
+         opacity: 0;
+         animation: hexPulse 12s infinite alternate ease-in-out;
+         mix-blend-mode: overlay; /* Blend nicely */
+    }
+     :root.light .overdrive-container::before { opacity: 0.15; }
+     :root.light .overdrive-container::after {
+         /* Use light yellow SVG fill */
+         background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='46.18' viewBox='0 0 40 46.18'%3E%3Cpolygon points='30 0 40 11.54 30 23.09 10 23.09 0 11.54 10 0 30 0' fill='%23c7a000' fill-opacity='0.03'/%3E%3Cpolygon points='10 23.09 30 23.09 40 34.63 30 46.18 10 46.18 0 34.63 10 23.09' fill='%23c7a000' fill-opacity='0.03'/%3E%3C/svg%3E");
+         mix-blend-mode: multiply; opacity: 0; animation: hexPulseLight 12s infinite alternate ease-in-out;
+      }
+
+
+    /* --- Header Overhaul --- */
+    .overdrive-header {
+        position: relative; /* For z-index and pseudo */
+        z-index: 2;
+        text-align: center;
+        padding: 5rem 1rem 4rem 1rem;
+        margin-bottom: 5rem;
+        background: radial-gradient(ellipse at center top, rgba(18, 21, 41, 0.8) 0%, rgba(1, 3, 10, 0.95) 80%);
+        border-bottom: 3px solid var(--od-red);
+        box-shadow: 0 0 30px rgba(255, 27, 75, 0.3);
+        overflow: hidden; /* Contain effects */
+        transform: skewY(-1deg); /* Subtle skew */
+        margin-top: -1rem; /* Pull up slightly */
+    }
+    .overdrive-header::before { /* Inner pulsating border */
+        content: '';
+        position: absolute;
+        inset: 0;
+        border: 2px solid transparent;
+        border-image: linear-gradient(45deg, var(--od-red), var(--od-violet)) 1; /* Keep Red/Violet */
+        mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        animation: borderPulse 4s infinite alternate;
+        pointer-events: none;
+    }
+     .overdrive-header-content {
+         transform: skewY(1deg); /* Counter skew */
+         position: relative; /* For text effects */
+     }
+
+    .overdrive-header h2 {
+        font-family: 'Orbitron', sans-serif; /* Force header font */
+        font-size: clamp(2.8rem, 7vw, 4.2rem);
+        font-weight: 800; /* Bolder */
+        color: var(--od-text-primary);
+        text-shadow: var(--od-glow-red), 0 0 2px #fff; /* Keep Red glow */
+        margin-bottom: 1rem;
+        letter-spacing: 3px;
+        position: relative;
+        display: inline-block; /* For decode effect width */
+        animation: flicker 5s infinite alternate step-end;
+        /* JS will handle decode effect */
+        /* transition: all 0.1s; */ /* Helps glitchy flicker */
+    }
+
+    .overdrive-header .lead {
+        font-family: 'Roboto Mono', monospace; /* Force mono font */
+        font-size: clamp(1rem, 2vw, 1.1rem);
+        color: var(--od-text-secondary);
+        max-width: 750px; margin: 0 auto; line-height: 1.8;
+        opacity: 0.9;
+        text-shadow: 0 0 3px rgba(0, 0, 0, 0.5);
+    }
+
+    /* --- Team Section Titles (CHANGED: Yellow Header) --- */
+    .overdrive-team-section h2, .overdrive-team-section .lead {
+        position: relative;
+        z-index: 2; /* Above background */
+        text-align: center;
+    }
+    .overdrive-team-section h2 {
+        color: var(--od-yellow); /* CHANGED */
+        text-shadow: var(--od-glow-yellow), 0 0 2px rgba(255,255,255,0.5); /* CHANGED */
+        margin-bottom: 1rem; font-size: 2.5rem;
+        font-family: 'Orbitron', sans-serif;
+    }
+    .overdrive-team-section .lead {
+        color: var(--od-text-secondary);
+        font-family: 'Roboto Mono', monospace;
+        margin-bottom: 4rem; font-size: 1rem;
+        opacity: 0.8;
+    }
+
+    /* --- Card Grid & 3D Setup --- */
+    .overdrive-team-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); /* Responsive grid */
+        gap: 2.5rem;
+        padding: 0 1rem;
+        perspective: 2000px; /* Enhanced perspective */
+        max-width: 1400px; /* Limit width */
+        margin: 0 auto;
+    }
+
+    /* --- The Card - Reimagined --- */
+    .overdrive-card {
+        --glow-color: var(--od-yellow); /* Default glow to YELLOW */
+        position: relative;
+        background: linear-gradient(170deg, var(--od-bg-light) 10%, var(--od-bg-mid) 90%);
+        border: 1px solid rgba(255, 238, 80, 0.15); /* CHANGED: Yellow border */
+        border-radius: 8px; /* More rounded */
+        padding: 1.8rem;
+        transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275), /* Faster, bouncier */
+                    box-shadow 0.5s ease-out;
+        transform-style: preserve-3d;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+                    inset 0 0 15px rgba(0,0,0, 0.6);
+        cursor: pointer; /* Indicate interactivity */
+        overflow: hidden; /* Contain pseudo-elements */
+    }
+     /* Assign unique glow colors (Keep cycling Red/Violet/Yellow/DarkYellow) */
+    .overdrive-card:nth-of-type(4n+1) { --glow-color: var(--od-red); }
+    .overdrive-card:nth-of-type(4n+2) { --glow-color: var(--od-violet); }
+    .overdrive-card:nth-of-type(4n+3) { --glow-color: var(--od-yellow); }
+    .overdrive-card:nth-of-type(4n+4) { --glow-color: var(--od-dark-yellow); }
+
+    /* Card hover effect with mouse tracking (JS enhances this) */
+    .overdrive-card:hover {
+        /* Base hover state - JS will add dynamic rotation */
+        border-color: var(--glow-color);
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.7),
+                    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+                    inset 0 0 20px rgba(0,0,0, 0.7),
+                    0 0 25px var(--glow-color); /* Glow uses dynamic color */
+    }
+
+    /* Glare effect on hover */
+    .overdrive-card::before {
+        content: '';
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, transparent 50%);
+        mix-blend-mode: overlay;
+        opacity: 0;
+        transition: opacity 0.5s ease-out;
+        transform: translateZ(1px); /* Keep it just above */
+        pointer-events: none;
+        border-radius: 8px;
+    }
+    .overdrive-card:hover::before { opacity: 1; }
+
+    /* --- Card Content Layers (for 3D depth) --- */
+    .overdrive-card-content {
+        transform-style: preserve-3d;
+        position: relative;
+    }
+
+    /* --- Card Image (Hexagonal) --- */
+    .overdrive-img-wrapper {
+        margin-bottom: 1.5rem;
+        transform: translateZ(60px); /* Push image forward */
+        position: relative; /* For pseudo elements */
+        width: 140px; /* Container size */
+        height: 161.6px; /* Height for hexagon aspect ratio (approx width * 1.154) */
+        margin-left: auto; margin-right: auto;
+    }
+    .overdrive-img-container { /* The hexagon shape */
+        width: 100%; height: 100%;
+        clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        background-color: var(--od-bg-deep); /* Fallback bg */
+        position: relative;
+        overflow: hidden; /* Clip the image */
+        transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .overdrive-img {
+        display: block; width: 100%; height: 100%;
+        object-fit: cover;
+        transition: filter 0.5s ease-out, transform 0.5s ease-out;
+        filter: grayscale(30%) contrast(1.1) brightness(0.95);
+    }
+    .overdrive-card:hover .overdrive-img-container {
+        transform: scale(1.05);
+    }
+    .overdrive-card:hover .overdrive-img {
+        filter: grayscale(0%) contrast(1.1) brightness(1.05);
+        transform: scale(1.1);
+    }
+
+    /* Hexagon Border/Glow Effect */
+    .overdrive-img-wrapper::before {
+        content: '';
+        position: absolute;
+        inset: -3px; /* Outside the wrapper */
+        clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+        /* Still cycle through colors based on card's --glow-color */
+        background: conic-gradient(var(--glow-color), var(--od-yellow), var(--od-violet), var(--od-red), var(--glow-color));
+        z-index: -1;
+        filter: blur(5px);
+        opacity: 0;
+        transition: opacity 0.5s ease-out;
+        animation: spin 8s linear infinite;
+    }
+    .overdrive-card:hover .overdrive-img-wrapper::before {
+        opacity: 1;
+    }
+
+    /* --- Card Text Content --- */
+    .overdrive-card-text-content {
+        transform: translateZ(30px); /* Push text forward, less than image */
+    }
+    .overdrive-card .card-title {
+        font-family: 'Teko', sans-serif; /* UI Font */
+        font-size: 1.8rem; font-weight: 600;
+        color: var(--od-text-primary);
+        margin-bottom: 0.1rem;
+        letter-spacing: 1px;
+        text-shadow: 0 0 5px rgba(0,0,0,0.8);
+    }
+    .overdrive-card .card-subtitle {
+        font-family: 'Roboto Mono', monospace;
+        color: var(--glow-color); /* Use dynamic glow color */
+        font-size: 0.85rem; font-weight: 700;
+        margin-bottom: 1rem;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        opacity: 0.9;
+        filter: brightness(1.2);
+    }
+    .overdrive-card .card-text {
+        font-family: 'Roboto Mono', monospace;
+        font-size: 0.8rem;
+        color: var(--od-text-secondary);
+        line-height: 1.6;
+        opacity: 0.85;
+    }
+
+    /* --- Keyframe Animations --- */
+    @keyframes bgScroll {
+        0% { background-position: 0 0; }
+        100% { background-position: -140px -140px; } /* Scroll diagonally */
+    }
+    @keyframes hexPulse {
+        0% { opacity: 0; transform: scale(0.95); }
+        50% { opacity: 0.08; } /* Peak opacity */
+        100% { opacity: 0; transform: scale(1.05); }
+    }
+     @keyframes hexPulseLight {
+        0% { opacity: 0; } 50% { opacity: 0.06; } 100% { opacity: 0; }
+    }
+    @keyframes borderPulse {
+        from { filter: hue-rotate(0deg) brightness(1); }
+        to { filter: hue-rotate(45deg) brightness(1.3); }
+    }
+    @keyframes flicker { /* More intense flicker */
+      0%, 18%, 22%, 25%, 53%, 57%, 100% { opacity: 1; text-shadow: var(--od-glow-red), 0 0 2px #fff; }
+      20%, 24%, 55% { opacity: 0.6; text-shadow: none; color: var(--od-text-secondary); }
+    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* General Fade In */
+    .animate-overdrive-fade {
+        opacity: 0;
+        animation: fadeInDrive 1.2s ease-out forwards;
+    }
+    @keyframes fadeInDrive { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+</style>
+
+<div class="overdrive-container">
+
+  <!-- Header Section -->
+  <header class="overdrive-header">
+    <div class="overdrive-header-content">
+      <h2 class="mb-3" id="main-header-title">// MANIFEST :: SCRAPING_CRUSADERS //</h2>
+      <p class="lead animate-overdrive-fade" style="animation-delay: 0.3s;">
+        Unit Designation: SC::NET_RUNNER_v3.0 :: Specialized Cybernetic Ops Unit // Mission Profile: Deep Network Infiltration, Volatile Data Extraction, Predictive Analysis :: CORE DIRECTIVE: Transform Chaos // Status: Connection Unstable... Rerouting through Ghost Matrix... ONLINE.
+      </p>
+    </div>
+  </header>
+
+  <!-- Team Section -->
+  <section class="overdrive-team-section container">
+    <h2 class="mb-3 animate-overdrive-fade" style="animation-delay: 0.5s;">// OPERATIVE_DATABASE :: AUTHORIZED_ACCESS //</h2>
+    <p class="lead mb-5 animate-overdrive-fade" style="animation-delay: 0.6s;">Core Command Roster :: Primary System Interfacers</p>
+
+    <div class="overdrive-team-grid">
+      <!-- Karl Romero -->
+      <div class="overdrive-card animate-overdrive-fade" style="animation-delay: 0.7s;">
+        <div class="overdrive-card-content">
+          <div class="overdrive-img-wrapper">
+            <div class="overdrive-img-container">
+              <img src="{{ url_for('static', filename='images/team/karl.jpg') }}" alt="Karl Romero Portrait" class="overdrive-img">
+            </div>
+          </div>
+          <div class="overdrive-card-text-content">
+            <h5 class="card-title">Karl Romero</h5>
+            <p class="card-subtitle">Unit Lead // ARCHITECT</p>
+            <p class="card-text">> Callsign: 'FORGE' // Oversees operational matrix integrity. System architect. Ensures daemon stability under pressure. Grid command authority.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Rav Anthony Rosauro -->
+      <div class="overdrive-card animate-overdrive-fade" style="animation-delay: 0.8s;">
+         <div class="overdrive-card-content">
+          <div class="overdrive-img-wrapper">
+            <div class="overdrive-img-container">
+              <img src="{{ url_for('static', filename='images/team/rav.jpg') }}" alt="Rav Anthony Rosauro Portrait" class="overdrive-img">
+            </div>
+          </div>
+          <div class="overdrive-card-text-content">
+            <h5 class="card-title">Rav Anthony Rosauro</h5>
+            <p class="card-subtitle">Backend Nexus // VECTOR</p>
+            <p class="card-text">> Callsign: 'VECTOR' // Manages server logic streams, data persistence layer, API conduit security. Logic core integrity specialist.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ranier Tamayo -->
+      <div class="overdrive-card animate-overdrive-fade" style="animation-delay: 0.9s;">
+         <div class="overdrive-card-content">
+          <div class="overdrive-img-wrapper">
+            <div class="overdrive-img-container">
+              <img src="{{ url_for('static', filename='images/team/rainier.jpg') }}" alt="Ranier Tamayo Portrait" class="overdrive-img">
+            </div>
+          </div>
+          <div class="overdrive-card-text-content">
+            <h5 class="card-title">Ranier Tamayo</h5>
+            <p class="card-subtitle">Frontend Tactician // PIXEL</p>
+            <p class="card-text">> Callsign: 'PIXEL' // Designs & implements neural interface matrix. Focuses on operator visual cortex link & data stream rendering.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Frederick Ian Aranico -->
+      <div class="overdrive-card animate-overdrive-fade" style="animation-delay: 1.0s;">
+         <div class="overdrive-card-content">
+          <div class="overdrive-img-wrapper">
+            <div class="overdrive-img-container">
+              <img src="{{ url_for('static', filename='images/team/frederick.jpg') }}" alt="Frederick Ian Aranico Portrait" class="overdrive-img">
+            </div>
+          </div>
+          <div class="overdrive-card-text-content">
+            <h5 class="card-title">Frederick Ian Aranico</h5>
+            <p class="card-subtitle">Scraping Operator // WRAITH</p>
+            <p class="card-text">> Callsign: 'WRAITH' // Executes high-risk data extraction protocols. Specializes in stealth signal acquisition & stream filtering countermeasures.</p>
+          </div>
+        </div>
+      </div>
+    </div> <!-- End Team Grid -->
+  </section> <!-- End Team Section -->
+
+  <!-- === NEW FEEDBACK SECTION START === -->
+  <section class="overdrive-team-section container mt-5 pt-5" style="border-top: 2px dashed var(--od-dark-yellow);"> {# Added margin and a themed top border #}
+    <h2 class="mb-3 animate-overdrive-fade" style="animation-delay: 1.2s;">// FEEDBACK_PROTOCOL :: ESTABLISH_LINK //</h2>
+    <p class="lead mb-4 animate-overdrive-fade" style="animation-delay: 1.3s; max-width: 750px; margin-left: auto; margin-right: auto;">
+      Encountered system glitches? Network instability? Have suggestions for operational enhancements? Transmit your intelligence reports or general inquiries via the designated secure comms channel. Your feedback aids in system optimization and future matrix upgrades.
+    </p>
+    <div class="text-center animate-overdrive-fade" style="animation-delay: 1.4s;">
+      <p style="font-family: 'Roboto Mono', monospace; font-size: 1rem; color: var(--od-text-secondary); margin-bottom: 0.5rem;">
+        Secure Transmission Point:
+      </p>
+      {# Styled mailto link using theme variables and effects #}
+      <a href="mailto:scraping_net_runners@gmail.com?subject=SC::NET Feedback/Inquiry"
+         class="feedback-email-link" {# Use a class for potential future JS/CSS targeting #}
+         style="
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            margin-top: 0.5rem;
+            font-family: 'Teko', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 500;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--od-yellow);
+            background-color: transparent;
+            border: 2px solid var(--od-yellow);
+            border-radius: 3px;
+            text-decoration: none;
+            transition: all 0.3s ease-out;
+            box-shadow: none;
+         "
+         onmouseover="this.style.color='var(--od-bg-deep)'; this.style.backgroundColor='var(--od-yellow)'; this.style.boxShadow='var(--od-glow-yellow)'; transform='translateY(-2px)';"
+         onmouseout="this.style.color='var(--od-yellow)'; this.style.backgroundColor='transparent'; this.style.boxShadow='none'; transform='translateY(0px)';"
+         title="Transmit Feedback via Secure Email">
+          <i class="bi bi-envelope-at-fill me-2"></i>scraping_net_runners@gmail.com
+      </a>
+    </div>
+  </section>
+  <!-- === NEW FEEDBACK SECTION END === -->
+
+</div> <!-- End Overdrive Container -->
+{% endblock %}
+
+{% block scripts %}
+{# JavaScript remains unchanged - relies on CSS variables for hover effects #}
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    console.log('[OVERDRIVE_FX] Interface Enhanced Protocols Initialized.');
+
+    // --- 3D Card Mouse Interaction ---
+    const cards = document.querySelectorAll('.overdrive-card');
+    cards.forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+            const cardRect = card.getBoundingClientRect();
+            const x = e.clientX - cardRect.left - cardRect.width / 2;
+            const y = e.clientY - cardRect.top - cardRect.height / 2;
+
+            // Adjust rotation strength
+            const rotateY = (x / (cardRect.width / 2)) * 12; // Max 12 deg rotation
+            const rotateX = (-y / (cardRect.height / 2)) * 10; // Max 10 deg rotation
+
+            card.style.transform = `perspective(2000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.05)`;
+            // Note: Keep scale relatively small to avoid overlapping issues
+        });
+
+        card.addEventListener('mouseleave', () => {
+            card.style.transform = `perspective(2000px) rotateX(0deg) rotateY(0deg) scale(1)`;
+        });
+    });
+
+    // --- Header Text Decode/Glitch Effect ---
+    const headerTitle = document.getElementById('main-header-title');
+    if (headerTitle) {
+        const originalText = headerTitle.textContent;
+        const chars = '!<>-_\\/[]{}—=+*^?#________'; // Characters for scrambling
+
+        let intervalId = null;
+
+        const scrambleEffect = () => {
+            let iteration = 0;
+            clearInterval(intervalId);
+
+            intervalId = setInterval(() => {
+                headerTitle.textContent = originalText
+                    .split("")
+                    .map((letter, index) => {
+                        if (index < iteration && originalText[index] !== ' ') {
+                            return originalText[index];
+                        }
+                        // Avoid scrambling spaces
+                        if (originalText[index] === ' ') return ' ';
+
+                        return chars[Math.floor(Math.random() * chars.length)];
+                    })
+                    .join("");
+
+                if (iteration >= originalText.length) {
+                    clearInterval(intervalId);
+                     // Add a slight delay then restart
+                    // setTimeout(scrambleEffect, 5000 + Math.random() * 3000);
+                }
+
+                iteration += 1 / 2; // Control speed of reveal
+            }, 35); // Control update frequency
+        };
+
+         // Initial scramble and repeat periodically
+         scrambleEffect(); // Start immediately
+         setInterval(scrambleEffect, 8000 + Math.random() * 4000); // Re-scramble every 8-12 seconds
+    }
+
+});
+</script>
+{% endblock %}

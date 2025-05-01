@@ -1,0 +1,7 @@
+Flask
+selenium
+beautifulsoup4
+langchain-ollama
+langchain-core
+Flask-SQLAlchemy
+Flask-Migrate

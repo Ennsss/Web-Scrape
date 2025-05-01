@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en" class="dark"> <!-- Default to dark theme -->
+<head>
+  <meta charset="UTF-8">
+  <title>{{ title }} // SC::NET v2.2</title> <!-- Updated Version -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- Fonts: Orbitron (Headers/Logo), Teko (UI), Roboto Mono (Code/Data) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400..900&family=Roboto+Mono:wght@400;700&family=Teko:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <!-- DataTables CSS -->
+  <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+  <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap5.min.css">
+  <!-- Shepherd.js CSS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/shepherd.js@10.0.1/dist/css/shepherd.css"/>
+
+  <!-- Custom Professional Netrunner CSS -->
+  <style>
+    /* --- THEME VARIABLES :: DARK MODE REVISION (Cyberpunk Interface Spec) --- */
+    :root, :root.dark {
+      --cp-black: #000000;
+      --cp-bg-primary: #020305; /* Near-black base */
+      --cp-bg-secondary: #080a10; /* Very dark secondary */
+      /* Translucent Tertiary for panels/cards */
+      --cp-bg-tertiary: rgba(16, 18, 28, 0.85); /* Dark base with alpha */
+      --cp-bg-quaternary: #1a1d2f; /* Hover/Active BG */
+
+      --cp-text-primary: #e8eefc; /* Clear, slightly cool white */
+      --cp-text-secondary: #a0b0d0; /* Muted blue-grey */
+      --cp-text-muted: #607090; /* Softer muted */
+      --cp-text-inverse: var(--cp-black); /* Black text for on-color elements */
+
+      /* --- Core Accent Reassignment --- */
+      --cp-accent-primary: #ff3333; /* PRIMARY: Vibrant Red/Orange */
+      --cp-accent-secondary: #00f0ff; /* SECONDARY: Bright Teal/Cyan */
+      --cp-accent-yellow: #ffee50;  /* TERTIARY: NEW Cyberpunk Yellow */
+      /* --- Other Accents --- */
+      --cp-accent-success: #00ff80; /* Sharp Green */
+      --cp-accent-warning: #ffb820; /* Focused Orange (Keep distinct from yellow for now) */
+      --cp-accent-danger: var(--cp-accent-primary); /* Danger uses the primary Red */
+      /* --cp-accent-interface-blue: #5090ff;  REMOVED - Replaced by Yellow */
+      --cp-accent-white: #ffffff; /* Clean white */
+
+      /* --- Borders --- */
+      --cp-border-primary: rgba(0, 240, 255, 0.5); /* Use Secondary Cyan for primary borders */
+      --cp-border-secondary: rgba(160, 176, 208, 0.3); /* Muted secondary border */
+      --cp-border-strong: var(--cp-accent-secondary); /* Strong border is Cyan */
+      --cp-border-focus: var(--cp-accent-primary); /* Focus border is Red */
+
+      /* --- Glows --- */
+      --cp-glow-primary: 0 0 8px var(--cp-accent-primary), 0 0 16px rgba(255, 51, 51, 0.6); /* Red glow */
+      --cp-glow-secondary: 0 0 8px var(--cp-accent-secondary), 0 0 16px rgba(0, 240, 255, 0.6); /* Cyan glow */
+      --cp-glow-yellow: 0 0 8px var(--cp-accent-yellow), 0 0 16px rgba(255, 238, 80, 0.6); /* Yellow glow */
+      --cp-glow-danger: var(--cp-glow-primary); /* Danger uses Red glow */
+      --cp-glow-success: 0 0 6px var(--cp-accent-success), 0 0 12px rgba(0, 255, 128, 0.5);
+      --cp-glow-warning: 0 0 6px var(--cp-accent-warning), 0 0 12px rgba(255, 184, 32, 0.5);
+      /* --cp-glow-blue: 0 0 6px var(--cp-accent-interface-blue), 0 0 12px rgba(80, 144, 255, 0.5); REMOVED */
+      --cp-glow-text: 0 0 2px rgba(232, 238, 252, 0.3); /* Very subtle text glow */
+
+      /* Refined Shadows (Keep subtle) */
+      --cp-shadow-sharp: 1px 1px 0px rgba(0, 240, 255, 0.4); /* Cyan sharp edge */
+      --cp-shadow-inset: inset 0 0 10px rgba(0, 0, 0, 0.7);
+      --cp-shadow-diffuse: 0 10px 25px rgba(0, 0, 0, 0.6), 0 0 15px rgba(0, 240, 255, 0.05); /* Darker diffuse + subtle cyan ambient */
+
+      --cp-font-heading: 'Orbitron', sans-serif;
+      --cp-font-ui: 'Teko', sans-serif;
+      --cp-font-mono: 'Roboto Mono', monospace;
+
+      --cp-transition-fast: all 0.2s ease-out;
+      --cp-transition-medium: all 0.3s ease-out;
+
+      /* Map to BS defaults for dark mode */
+      --bs-body-bg: var(--cp-bg-primary);
+      --bs-body-color: var(--cp-text-primary);
+      --bs-link-color: var(--cp-accent-secondary); /* Links use CYAN */
+      --bs-link-hover-color: var(--cp-accent-white);
+      --bs-border-color: var(--cp-border-secondary);
+      --bs-secondary-color: var(--cp-text-secondary);
+    }
+
+    /* --- CLEAN PROFESSIONAL THEME VARIABLES (LIGHT MODE - ADDED YELLOW) --- */
+    :root.light {
+      /* Keeping the previous light mode definition */
+      --cp-bg-primary: #f4f8ff; --cp-bg-secondary: #ffffff; --cp-bg-tertiary: #eaf2ff; --cp-bg-quaternary: #d8e5ff;
+      --cp-text-primary: #081020; --cp-text-secondary: #384870; --cp-text-muted: #6878a0; --cp-text-inverse: #ffffff;
+      --cp-accent-primary: #0060d0; --cp-accent-secondary: #d95800; /* Orange secondary */
+      --cp-accent-yellow: #c7a000;  /* NEW Darker Yellow for Light Mode */
+      --cp-accent-success: #008050; --cp-accent-warning: #d97800; --cp-accent-danger: #c02030;
+      /* --cp-accent-interface-blue: #4070c0; REMOVED */
+      --cp-accent-white: #000000;
+      --cp-border-primary: rgba(0, 96, 208, 0.3); --cp-border-secondary: rgba(104, 120, 160, 0.4); --cp-border-strong: var(--cp-accent-primary); --cp-border-focus: var(--cp-accent-secondary);
+      --cp-glow-primary: 0 0 5px rgba(0, 96, 208, 0.3); --cp-glow-secondary: 0 0 5px rgba(217, 88, 0, 0.3);
+      --cp-glow-yellow: 0 0 5px rgba(199, 160, 0, 0.3); /* Yellow glow light */
+      --cp-glow-danger: 0 0 5px rgba(192, 32, 48, 0.3); --cp-glow-success: 0 0 5px rgba(0, 128, 80, 0.3); --cp-glow-warning: 0 0 5px rgba(217, 120, 0, 0.3); --cp-glow-text: none;
+      /* --cp-glow-blue: 0 0 5px rgba(64, 112, 192, 0.3); REMOVED */
+      --cp-shadow-sharp: 1px 1px 0px rgba(0, 0, 30, 0.15); --cp-shadow-inset: inset 0 0 6px rgba(0, 0, 0, 0.1); --cp-shadow-diffuse: 0 6px 18px rgba(0, 0, 30, 0.1);
+      --cp-font-heading: 'Orbitron', sans-serif; --cp-font-ui: 'Teko', sans-serif; --cp-font-mono: 'Roboto Mono', monospace;
+      --cp-transition-fast: all 0.2s ease-out; --cp-transition-medium: all 0.3s ease-out;
+      --bs-body-bg: var(--cp-bg-primary); --bs-body-color: var(--cp-text-primary); --bs-link-color: var(--cp-accent-primary); --bs-link-hover-color: var(--cp-accent-black); --bs-border-color: var(--cp-border-secondary); --bs-secondary-color: var(--cp-text-secondary);
+    }
+
+    /* --- Global Netrunner Styles --- */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      font-family: var(--cp-font-ui); font-weight: 400; font-size: 1.1rem;
+      background-color: var(--cp-bg-primary); color: var(--cp-text-primary);
+      text-shadow: var(--cp-glow-text); margin: 0; padding: 0;
+      min-height: 100vh; display: flex; flex-direction: column; letter-spacing: 0.4px;
+      /* Dark Grid Background - Low Opacity Muted Lines */
+      background-image:
+        linear-gradient(rgba(96, 112, 144, 0.08) 1px, transparent 1px), /* Using muted color */
+        linear-gradient(90deg, rgba(96, 112, 144, 0.08) 1px, transparent 1px);
+      background-size: 30px 30px;
+      background-position: 0 0;
+      background-attachment: fixed;
+      :root.light & { /* Keep Light Background Clean */
+        background-image: none;
+        background-color: var(--cp-bg-primary);
+      }
+      animation: fadeInEffect 0.8s ease-out forwards;
+      position: relative;
+    }
+    /* Subtle Scanline Overlay (Keep as is, uses secondary cyan implicitly) */
+    body::after {
+        content: ''; position: fixed; top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: linear-gradient(rgba(0, 240, 255, 0.04) 50%, transparent 50%);
+        background-size: 100% 2px;
+        opacity: 0.4; pointer-events: none; z-index: -1; /* Behind grid, above canvas */
+        animation: scanlines 12s linear infinite alternate;
+        :root.light & { display: none; }
+    }
+
+    /* Allow body scrolling when modal is open */
+    body.modal-open {
+        overflow: auto !important;
+        padding-right: 0 !important; /* Prevent padding shift */
+    }
+
+
+    main { flex: 1; position: relative; z-index: 1; }
+
+    ::selection {
+      background-color: var(--cp-accent-yellow); /* CHANGED: Yellow selection */
+      color: var(--cp-black); text-shadow: none;
+    }
+
+    /* --- Components :: Adjusted for New Dark Theme --- */
+    /* Navbar */
+    .navbar {
+      font-family: var(--cp-font-ui); font-weight: 500;
+      background: rgba(8, 10, 16, 0.9); /* Darker secondary bg + alpha */
+      backdrop-filter: blur(10px); /* Keep blur */
+      border-bottom: 1px solid var(--cp-border-primary); /* Cyan border */
+      box-shadow: 0 0 15px rgba(0, 240, 255, 0.1); /* Softer cyan glow */
+      padding-top: 0.5rem; padding-bottom: 0.5rem;
+      position: sticky; top: 0; z-index: 1050; /* Navbar itself has high z-index */
+       :root.light & { /* Light mode navbar */
+          background: rgba(255, 255, 255, 0.85);
+          border-bottom: 1px solid var(--cp-border-primary);
+          box-shadow: 0 2px 8px rgba(0, 0, 30, 0.08);
+       }
+    }
+    /* Background Canvas Styling */
+    #backgroundMatrixCanvas {
+        position: fixed; /* Cover entire viewport */
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: -10; /* Place behind ALL content */
+        pointer-events: none; /* Allow clicks to pass through */
+        opacity: 0.4; /* Adjust base opacity */
+        mix-blend-mode: screen; /* Or 'overlay', 'lighten' */
+        transition: opacity 0.3s ease, mix-blend-mode 0.3s ease;
+    }
+    :root.light #backgroundMatrixCanvas {
+        opacity: 0.3;
+        mix-blend-mode: multiply; /* Better blend on light */
+    }
+
+    .navbar-brand {
+      font-family: var(--cp-font-heading); font-weight: 700;
+      font-size: 1.6rem;
+      color: var(--cp-accent-primary) !important; /* RED brand */
+      text-shadow: var(--cp-glow-primary); /* Red glow */
+      padding: 0.2rem 0;
+      transition: var(--cp-transition-fast);
+      animation: glitchBrandSubtle 10s infinite steps(1) alternate;
+    }
+    .navbar-brand:hover {
+      color: var(--cp-accent-white) !important;
+      text-shadow: 0 0 8px var(--cp-accent-white);
+    }
+    .nav-link {
+      color: var(--cp-text-primary) !important; font-size: 1.2rem;
+      text-transform: uppercase; margin: 0 0.4rem;
+      padding: 0.5rem 0.8rem !important; border: 1px solid transparent;
+      transition: var(--cp-transition-fast); position: relative; overflow: hidden;
+      letter-spacing: 0.8px;
+    }
+    .nav-link::after { /* Underline effect */
+        content: ''; position: absolute; bottom: -1px; left: 50%; transform: translateX(-50%);
+        width: 0; height: 2px; border-radius: 0px;
+        background: var(--cp-accent-secondary); /* CYAN underline base */
+        box-shadow: none;
+        transition: width 0.25s ease-out, background-color 0.25s ease-out;
+    }
+    .nav-link:hover, .nav-link.active {
+      color: var(--cp-accent-white) !important;
+      text-shadow: none;
+      background: transparent;
+    }
+     .nav-link:hover::after, .nav-link.active::after {
+         width: 70%;
+         background: var(--cp-accent-white); /* White underline on hover/active */
+      }
+
+    .navbar-toggler {
+        border: 1px solid var(--cp-border-primary); /* Cyan border */
+        transition: var(--cp-transition-fast);
+        border-radius: 2px;
+         :root.light & { border-color: var(--cp-border-primary); }
+    }
+    .navbar-toggler:focus { box-shadow: 0 0 0 2px var(--cp-accent-secondary); } /* Cyan focus */
+    .navbar-toggler-icon { /* Dark mode icon - CYAN */
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(0, 240, 255, 1)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+    }
+     :root.light .navbar-toggler-icon { /* Light mode icon (unchanged - blue) */
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba(0, 96, 208, 0.9)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+    }
+    .navbar-toggler:hover {
+        border-color: var(--cp-accent-white); box-shadow: none;
+        background-color: rgba(0, 240, 255, 0.1); /* Cyan hover bg */
+         :root.light & { border-color: var(--cp-accent-primary); background-color: rgba(0, 96, 208, 0.05); }
+    }
+    /* Theme Toggle Button */
+    .theme-toggle-btn {
+        background: none; border: none; font-size: 1.5rem;
+        padding: 0.375rem 0.75rem; cursor: pointer;
+        color: var(--cp-accent-secondary); /* CYAN toggle icon */
+        transition: var(--cp-transition-fast);
+    }
+    .theme-toggle-btn:hover {
+        color: var(--cp-accent-white); transform: scale(1.1) rotate(-5deg);
+        text-shadow: var(--cp-glow-secondary); /* Cyan glow */
+    }
+
+    /* Dropdown Menu Styling */
+    .dropdown-menu {
+        background-color: rgba(8, 10, 16, 0.95); /* Darker secondary bg + alpha */
+        border: 1px solid var(--cp-border-primary); /* Cyan border */
+        border-radius: 2px;
+        box-shadow: var(--cp-shadow-diffuse);
+        padding: 0.4rem 0; backdrop-filter: blur(8px);
+        margin-top: 0.5rem !important;
+         z-index: 1055; /* Standard dropdown z-index */
+         :root.light & { /* Unchanged */
+             background-color: var(--cp-bg-secondary);
+             border-color: var(--cp-border-primary);
+             box-shadow: var(--cp-shadow-diffuse);
+         }
+    }
+    .dropdown-item {
+        color: var(--cp-text-secondary); padding: 0.5rem 1.2rem;
+        font-family: var(--cp-font-ui); font-size: 1rem;
+        text-transform: uppercase; transition: var(--cp-transition-fast);
+        letter-spacing: 0.4px;
+         :root.light & { color: var(--cp-text-primary); }
+    }
+    .dropdown-item:hover, .dropdown-item:focus, .dropdown-item.active {
+        background-color: var(--cp-bg-quaternary);
+        color: var(--cp-accent-white); text-shadow: none;
+         :root.light & { /* Unchanged */
+             background-color: var(--cp-bg-quaternary);
+             color: var(--cp-accent-primary);
+         }
+    }
+    .dropdown-divider {
+        border-top: 1px solid var(--cp-border-secondary);
+         :root.light & { border-top-color: var(--cp-border-secondary); }
+    }
+
+    /* Cards - Translucent Panel Style */
+    .card {
+      background-color: var(--cp-bg-tertiary); /* TRANSLUCENT tertiary */
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--cp-border-secondary); border-radius: 3px;
+      box-shadow: var(--cp-shadow-inset);
+      color: var(--cp-text-primary); margin-bottom: 1.8rem;
+      overflow: hidden; position: relative; transition: var(--cp-transition-medium);
+       :root.light & { /* Unchanged */
+         background-color: var(--cp-bg-secondary);
+         backdrop-filter: none;
+         border: 1px solid var(--cp-border-secondary);
+         box-shadow: var(--cp-shadow-diffuse);
+       }
+    }
+    /* Optional subtle hover effect */
+    .card:hover {
+        border-color: var(--cp-accent-primary); /* RED border on hover */
+        box-shadow: var(--cp-shadow-inset), 0 0 15px rgba(255, 51, 51, 0.15); /* Red glow */
+    }
+    .card-header, .card-footer {
+        background: rgba(8, 10, 16, 0.8); /* Darker secondary bg */
+        border-bottom: 1px solid var(--cp-border-secondary);
+        border-top: 1px solid var(--cp-border-secondary);
+        font-family: var(--cp-font-ui); text-transform: uppercase;
+        letter-spacing: 1px; color: var(--cp-text-secondary);
+        padding: 0.7rem 1.3rem;
+        text-shadow: none; font-weight: 500;
+         :root.light & { /* Unchanged */
+             background: var(--cp-bg-tertiary);
+             border-color: var(--cp-border-secondary);
+             color: var(--cp-text-secondary);
+         }
+    }
+    .card-footer { border-top: 1px solid var(--cp-border-secondary); border-bottom: none; }
+    .card-body { padding: 1.5rem; position: relative; z-index: 2; }
+    .card-title {
+        font-family: var(--cp-font-heading);
+        color: var(--cp-accent-primary); /* RED title */
+        margin-bottom: 1rem; font-weight: 600; letter-spacing: 0.8px;
+        text-shadow: var(--cp-glow-primary); /* Red glow */
+    }
+
+    /* Forms */
+    .form-label {
+      color: var(--cp-text-secondary); font-family: var(--cp-font-ui);
+      font-weight: 500; font-size: 1.1rem; text-transform: uppercase;
+      letter-spacing: 0.8px; margin-bottom: 0.5rem; display: block;
+      text-shadow: none;
+    }
+    .form-control, .form-select {
+      background-color: rgba(2, 3, 5, 0.8); /* Near-black input + alpha */
+      border: 1px solid var(--cp-border-secondary); border-radius: 2px;
+      color: var(--cp-text-primary); padding: 0.7rem 1rem;
+      font-family: var(--cp-font-mono); font-size: 1rem;
+      transition: var(--cp-transition-fast);
+      box-shadow: var(--cp-shadow-inset); caret-color: var(--cp-accent-secondary); /* Cyan caret */
+      position: relative; z-index: 2;
+       :root.light & { /* Unchanged */
+          background-color: var(--cp-bg-secondary);
+          border-color: var(--cp-border-secondary);
+          color: var(--cp-text-primary);
+       }
+    }
+    .form-control:focus, .form-select:focus {
+      background-color: rgba(8, 10, 16, 0.9); /* Slightly lighter focus */
+      border-color: var(--cp-border-focus); /* RED focus border */
+      box-shadow: var(--cp-shadow-inset), 0 0 0 2px rgba(255, 51, 51, 0.3); /* RED focus glow */
+      color: var(--cp-text-primary); outline: none;
+       :root.light & { /* Unchanged */
+          background-color: var(--cp-bg-secondary);
+          border-color: var(--cp-border-focus);
+          box-shadow: var(--cp-shadow-inset), 0 0 0 2px rgba(217, 88, 0, 0.25);
+       }
+    }
+    .form-control::placeholder { color: var(--cp-text-muted); opacity: 0.7; font-style: normal; }
+    textarea.form-control { min-height: 100px; line-height: 1.6; }
+    .form-select { /* Dark mode chevron - CYAN */
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%2300f0ff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+      background-position: right 0.8rem center; background-repeat: no-repeat;
+      background-size: 14px 10px; padding-right: 2.5rem; appearance: none;
+       :root.light & { /* Unchanged */
+          background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%230060d0' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M2 5l6 6 6-6'/%3e%3c/svg%3e");
+       }
+    }
+    .input-group-text {
+        background: var(--cp-bg-secondary); border-color: var(--cp-border-secondary);
+        color: var(--cp-accent-secondary); /* CYAN addon icon (Keeping cyan here for now) */
+        border-radius: 2px 0 0 2px;
+        padding: 0.7rem 0.9rem;
+         :root.light & { /* Unchanged */
+             background: var(--cp-bg-tertiary); border-color: var(--cp-border-secondary);
+             color: var(--cp-accent-primary);
+         }
+    }
+
+
+    /* Form Validation */
+    .was-validated .form-control:invalid, .form-control.is-invalid {
+        border-color: var(--cp-accent-danger); /* Red border */
+        box-shadow: var(--cp-shadow-inset);
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23ff3333' viewBox='0 0 16 16'%3e%3cpath d='M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM5.354 4.646a.5.5 0 1 0-.708.708L7.293 8l-2.647 2.646a.5.5 0 0 0 .708.708L8 8.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 8l2.647-2.646a.5.5 0 0 0-.708-.708L8 7.293 5.354 4.646z'/%3e%3c/svg%3e"); /* RED X */
+        background-repeat: no-repeat; background-position: right 0.8rem center; background-size: 16px 16px;
+        padding-right: calc(1.5em + 1.5rem);
+         :root.light & { /* Unchanged */
+            border-color: var(--cp-accent-danger);
+            box-shadow: var(--cp-shadow-inset);
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%23C02030' viewBox='0 0 16 16'%3e%3cpath d='M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0zM5.354 4.646a.5.5 0 1 0-.708.708L7.293 8l-2.647 2.646a.5.5 0 0 0 .708.708L8 8.707l2.646 2.647a.5.5 0 0 0 .708-.708L8.707 8l2.647-2.646a.5.5 0 0 0-.708-.708L8 7.293 5.354 4.646z'/%3e%3c/svg%3e");
+            background-size: 16px 16px;
+            padding-right: calc(1.5em + 1.5rem);
+         }
+    }
+    .was-validated .form-control:invalid:focus, .form-control.is-invalid:focus {
+        box-shadow: var(--cp-shadow-inset), 0 0 0 2px rgba(255, 51, 51, 0.3); /* Red focus glow */
+         :root.light & { box-shadow: var(--cp-shadow-inset), 0 0 0 2px rgba(192, 32, 48, 0.25); }
+    }
+    .invalid-feedback {
+        display: none; width: 100%; margin-top: 0.4rem; font-size: 0.9em;
+        color: var(--cp-accent-danger); /* Red feedback */
+        font-family: var(--cp-font-mono);
+        text-shadow: none;
+        position: relative; z-index: 2;
+         :root.light & { color: var(--cp-accent-danger); }
+    }
+    .was-validated .form-control:invalid ~ .invalid-feedback,
+    .form-control.is-invalid ~ .invalid-feedback { display: block; }
+
+    /* Buttons - Adjusted Colors */
+    .btn {
+      font-family: var(--cp-font-ui); font-weight: 600; font-size: 1.2rem;
+      text-transform: uppercase; letter-spacing: 1px;
+      border: 1px solid; border-radius: 2px;
+      padding: 0.6rem 1.8rem;
+      position: relative; overflow: hidden; transition: var(--cp-transition-fast);
+      cursor: pointer; z-index: 1; background-color: transparent;
+      box-shadow: none;
+    }
+    .btn::before { /* Subtle background fill on hover */
+      content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+      background-color: var(--btn-color); transition: opacity 0.2s ease-out; z-index: -1;
+      opacity: 0;
+    }
+    .btn:hover {
+      color: var(--cp-text-inverse) !important; /* Black text on hover for MOST colors */
+      text-shadow: none;
+      border-color: var(--btn-color);
+      transform: none;
+      box-shadow: none;
+    }
+    .btn:hover::before { opacity: 1; }
+    .btn:active { transform: scale(0.98); box-shadow: none; }
+    .btn:disabled, .btn.disabled {
+      filter: brightness(0.6); cursor: not-allowed; box-shadow: none;
+      border-color: var(--cp-text-muted); color: var(--cp-text-muted) !important;
+      background-color: rgba(20, 26, 45, 0.5);
+       :root.light & { /* Unchanged */
+         filter: brightness(1); opacity: 0.5;
+         border-color: var(--cp-text-muted); color: var(--cp-text-muted) !important;
+         background-color: rgba(200, 200, 210, 0.4);
+       }
+    }
+    .btn:disabled::before { display: none; }
+
+    /* Define button colors - RED primary, CYAN secondary, YELLOW info */
+    .btn-primary { --btn-color: var(--cp-accent-primary); color: var(--cp-accent-primary); border-color: var(--cp-accent-primary); }
+    .btn-secondary { --btn-color: var(--cp-accent-secondary); color: var(--cp-accent-secondary); border-color: var(--cp-accent-secondary); }
+    .btn-success { --btn-color: var(--cp-accent-success); color: var(--cp-accent-success); border-color: var(--cp-accent-success); }
+    .btn-danger { --btn-color: var(--cp-accent-danger); color: var(--cp-accent-danger); border-color: var(--cp-accent-danger); } /* Uses Red */
+    .btn-warning { --btn-color: var(--cp-accent-warning); color: var(--cp-accent-warning); border-color: var(--cp-accent-warning); }
+    .btn-info { --btn-color: var(--cp-accent-yellow); color: var(--cp-accent-yellow); border-color: var(--cp-accent-yellow); } /* CHANGED: Info button is now Yellow */
+    /* Hover text color adjustments */
+    .btn-primary:hover, .btn-danger:hover, .btn-warning:hover, .btn-success:hover, .btn-info:hover { color: var(--cp-black) !important; } /* CHANGED: Yellow needs black text on hover */
+    .btn-secondary:hover { color: var(--cp-black) !important; } /* Cyan needs black text on hover */
+
+
+    /* Links */
+    a {
+      color: var(--cp-accent-secondary); /* CYAN links */
+       text-decoration: none;
+      transition: var(--cp-transition-fast); text-shadow: none;
+    }
+    a:hover {
+      color: var(--cp-accent-white); text-decoration: underline;
+      text-shadow: none; filter: brightness(1.1);
+      :root.light & { /* Unchanged */
+            text-shadow: none; filter: none; text-decoration: underline; color: var(--cp-accent-primary);
+       }
+    }
+
+    /* Alerts - Adjusted Colors */
+    .alert {
+      border: 1px solid; border-radius: 2px; padding: 1rem 1.5rem;
+      margin-bottom: 1.5rem; position: relative; font-family: var(--cp-font-mono);
+      background-color: var(--cp-bg-tertiary); /* Translucent tertiary */
+      box-shadow: var(--cp-shadow-inset);
+      display: flex; align-items: center; z-index: 5;
+      font-size: 0.9rem;
+       :root.light & { /* Unchanged */
+           background-color: var(--cp-bg-tertiary);
+           box-shadow: var(--cp-shadow-inset);
+       }
+    }
+    .alert::before { /* Icon indicator */
+        font-family: 'bootstrap-icons'; font-size: 1.4rem; margin-right: 1rem;
+        text-shadow: var(--alert-glow); filter: none;
+    }
+    /* Alert colors adjusted */
+    .alert-primary { --alert-glow: var(--cp-glow-secondary); color: var(--cp-accent-secondary); border-color: var(--cp-accent-secondary); } /* Primary alert uses CYAN */
+    .alert-primary::before { content: '\F431'; } /* info-circle */
+    .alert-secondary { --alert-glow: var(--cp-glow-yellow); color: var(--cp-accent-yellow); border-color: var(--cp-accent-yellow); } /* CHANGED: Secondary alert uses Yellow */
+    .alert-secondary::before { content: '\F618'; } /* gear */
+    .alert-success { --alert-glow: var(--cp-glow-success); color: var(--cp-accent-success); border-color: var(--cp-accent-success); }
+    .alert-success::before { content: '\F26A'; } /* check-circle */
+    .alert-danger { --alert-glow: var(--cp-glow-danger); color: var(--cp-accent-danger); border-color: var(--cp-accent-danger); animation: pulseAlertBorder 1.8s infinite alternate; } /* Uses RED */
+    .alert-danger::before { content: '\F62A'; } /* x-octagon */
+    .alert-warning { --alert-glow: var(--cp-glow-warning); color: var(--cp-accent-warning); border-color: var(--cp-accent-warning); } /* Keeps orange */
+    .alert-warning::before { content: '\F33B'; } /* exclamation-triangle */
+    .alert-info { --alert-glow: var(--cp-glow-yellow); color: var(--cp-accent-yellow); border-color: var(--cp-accent-yellow); } /* CHANGED: Info alert uses Yellow */
+    .alert-info::before { content: '\F431'; } /* info-circle */
+
+    .alert .btn-close { /* Unchanged */
+        filter: none; background: none; border: none; font-size: 1.4rem;
+        color: var(--cp-text-muted); opacity: 0.7; transition: var(--cp-transition-fast);
+        position: absolute; top: 0.5rem; right: 0.7rem; text-shadow: none;
+    }
+    .alert .btn-close:hover { color: var(--cp-accent-danger); opacity: 1; transform: scale(1.1); text-shadow: none;}
+
+    /* Misc */
+    hr {
+      border: none; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cp-border-primary), transparent); /* Cyan gradient */
+      margin: 2rem 0; opacity: 0.4;
+       :root.light & { /* Unchanged */
+           background: linear-gradient(90deg, transparent, var(--cp-border-primary), transparent);
+           opacity: 0.5;
+       }
+    }
+
+    /* Headings */
+    h1, h2, h3, h4, h5, h6 {
+      font-family: var(--cp-font-heading); color: var(--cp-text-primary);
+      text-shadow: none; margin-bottom: 1.2rem;
+      font-weight: 600; letter-spacing: 1px;
+       :root.light & { text-shadow: none; }
+    }
+    h1 { font-size: 3rem; font-weight: 700; color: var(--cp-accent-white); } /* White H1 */
+    h2 { font-size: 2.4rem; color: var(--cp-accent-primary); text-shadow: var(--cp-glow-primary); } /* RED H2 */
+    h3 { font-size: 1.9rem; color: var(--cp-accent-secondary); } /* CYAN H3 */
+    h4 { font-size: 1.5rem; font-family: var(--cp-font-ui); font-weight: 600; text-transform: uppercase;}
+
+    /* --- DataTables Adjusted Styling --- */
+    .dataTables_wrapper { padding: 1rem 0; font-family: var(--cp-font-mono); font-size: 0.9rem; }
+    .dataTables_length label, .dataTables_filter label, .dataTables_info {
+        color: var(--cp-text-secondary) !important; font-family: var(--cp-font-ui);
+        font-size: 1rem; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .dataTables_length select, .dataTables_filter input {
+        background-color: var(--cp-bg-secondary); /* Darker secondary */
+        border: 1px solid var(--cp-border-secondary); color: var(--cp-text-primary);
+        padding: 0.5rem 0.8rem; margin: 0 0.5em; border-radius: 2px;
+        font-family: var(--cp-font-mono); box-shadow: var(--cp-shadow-inset); position: relative; z-index: 2;
+         :root.light & { /* Unchanged */
+            background-color: var(--cp-bg-secondary); border-color: var(--cp-border-secondary);
+            color: var(--cp-text-primary);
+         }
+    }
+    .dataTables_length select { padding-right: 2rem; }
+    .dataTables_length select:focus, .dataTables_filter input:focus {
+        background-color: var(--cp-bg-quaternary); /* Hover bg */
+        border-color: var(--cp-border-focus); /* RED focus */
+        box-shadow: var(--cp-shadow-inset), 0 0 0 2px rgba(255, 51, 51, 0.3); outline: none; /* RED glow */
+         :root.light & { /* Unchanged */
+            background-color: var(--cp-bg-secondary); border-color: var(--cp-border-focus);
+            box-shadow: var(--cp-shadow-inset), 0 0 0 2px rgba(217, 88, 0, 0.25);
+         }
+    }
+    .dataTables_paginate .paginate_button {
+        color: var(--cp-text-secondary) !important; background: transparent !important;
+        border: 1px solid var(--cp-border-secondary) !important; margin: 0 2px;
+        padding: 0.4rem 0.8rem; border-radius: 2px !important;
+        transition: var(--cp-transition-fast); font-family: var(--cp-font-mono);
+         :root.light & { border-color: var(--cp-border-secondary) !important; }
+    }
+    .dataTables_paginate .paginate_button:hover {
+        color: var(--cp-accent-white) !important; background: rgba(0, 240, 255, 0.1) !important; /* CYAN hover bg */
+        border-color: var(--cp-accent-secondary) !important; /* CYAN border */
+        text-shadow: none;
+         :root.light & { /* Unchanged */
+             color: var(--cp-accent-primary) !important;
+             background: rgba(0, 96, 208, 0.1) !important;
+             border-color: var(--cp-accent-primary) !important; text-shadow: none;
+         }
+    }
+    .dataTables_paginate .paginate_button.current,
+    .dataTables_paginate .paginate_button.current:hover {
+        color: var(--cp-black) !important; background: var(--cp-accent-secondary) !important; /* CYAN current */
+        border-color: var(--cp-accent-secondary) !important; box-shadow: none; text-shadow: none;
+         :root.light & { /* Unchanged */
+             color: var(--cp-text-inverse) !important;
+             background: var(--cp-accent-primary) !important;
+             border-color: var(--cp-accent-primary) !important;
+             box-shadow: none;
+         }
+    }
+    .dataTables_paginate .paginate_button.disabled,
+    .dataTables_paginate .paginate_button.disabled:hover {
+        color: var(--cp-text-muted) !important; opacity: 0.5;
+        border-color: var(--cp-border-secondary) !important; background: transparent !important; cursor: default;
+         :root.light & { opacity: 0.6; border-color: var(--cp-border-secondary) !important; }
+    }
+    .dataTables_processing {
+        background: rgba(8, 10, 16, 0.9) !important; /* Darker secondary bg */
+        color: var(--cp-accent-secondary) !important; /* CYAN text */
+        border: 1px solid var(--cp-border-primary) !important; /* Cyan border */
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.5), var(--cp-glow-secondary); /* Cyan glow */
+        padding: 1.5em 0; border-radius: 2px; z-index: 1051;
+        font-family: var(--cp-font-ui); text-transform: uppercase;
+        font-size: 1.1rem; letter-spacing: 1px; text-shadow: var(--cp-glow-secondary);
+         :root.light & { /* Unchanged */
+            background: rgba(255, 255, 255, 0.95) !important;
+            color: var(--cp-accent-primary) !important;
+            border: 1px solid var(--cp-border-primary) !important;
+            box-shadow: 0 0 15px rgba(0, 0, 30, 0.15);
+            text-shadow: none;
+         }
+    }
+    /* DataTables Responsive */
+    table.dataTable.dtr-inline.collapsed > tbody > tr > td.dtr-control::before,
+    table.dataTable.dtr-inline.collapsed > tbody > tr > th.dtr-control::before {
+        background-color: var(--cp-accent-secondary); /* CYAN control */
+        border: 1px solid var(--cp-black);
+        box-shadow: none; border-radius: 50%; top: calc(50% - 8px); left: 5px;
+        height: 16px; width: 16px; line-height: 14px; font-size: 12px;
+         :root.light & { border-color: var(--cp-text-inverse); }
+    }
+    table.dataTable.dtr-inline.collapsed > tbody > tr.parent > td.dtr-control::before,
+    table.dataTable.dtr-inline.collapsed > tbody > tr.parent > th.dtr-control::before {
+        background-color: var(--cp-accent-danger); /* RED when open */
+         box-shadow: none;
+    }
+    .dtr-details { list-style: none; padding: 0; margin: 0; }
+    .dtr-details li {
+        border-bottom: 1px solid var(--cp-border-secondary); padding: 0.7em 0;
+        display: flex; justify-content: space-between;
+         :root.light & { border-bottom-color: var(--cp-border-secondary); }
+    }
+    .dtr-details li:last-child { border-bottom: none; }
+    .dtr-title { font-weight: bold; color: var(--cp-text-secondary); padding-right: 1em; font-family: var(--cp-font-ui); text-transform: uppercase;}
+    .dtr-data { color: var(--cp-text-primary); text-align: right; font-family: var(--cp-font-mono); }
+
+
+    /* --- Table Base Styling --- */
+    .table-responsive {
+       border: 1px solid var(--cp-border-secondary);
+       background: var(--cp-bg-secondary); /* Solid dark secondary bg */
+       box-shadow: var(--cp-shadow-inset); margin-bottom: 1.5rem; border-radius: 2px;
+       position: relative; overflow: hidden;
+       :root.light & { /* Unchanged */
+           border-color: var(--cp-border-secondary);
+           background: var(--cp-bg-secondary);
+       }
+     }
+     .table-responsive::after { display: none; }
+
+     .table {
+         width: 100%; margin-bottom: 0; color: var(--cp-text-primary);
+         border-color: var(--cp-border-secondary); background-color: transparent;
+         border-collapse: collapse; font-family: var(--cp-font-mono); font-size: 0.9rem;
+         position: relative; z-index: 2;
+          :root.light & { border-color: var(--cp-border-secondary); }
+     }
+     .table > :not(caption) > * > * { /* Cell styles */
+         padding: 0.8rem 1rem; background-color: transparent;
+         border-bottom: 1px solid var(--cp-border-secondary); box-shadow: none;
+         vertical-align: middle; transition: background-color 0.2s ease;
+         :root.light & { border-bottom-color: var(--cp-border-secondary); }
+     }
+     .table > thead { vertical-align: bottom; }
+     .table > thead th {
+         background-color: rgba(0, 240, 255, 0.08); /* Subtle CYAN header bg */
+         border-bottom: 2px solid var(--cp-accent-secondary); /* CYAN border */
+         color: var(--cp-accent-secondary); /* CYAN text */
+         padding: 0.9rem 1rem; white-space: nowrap; font-family: var(--cp-font-ui);
+         font-weight: 600; font-size: 1rem; text-transform: uppercase; letter-spacing: 0.8px;
+         text-shadow: none;
+          :root.light & { /* Unchanged (Blue) */
+              background-color: rgba(0, 96, 208, 0.05);
+              border-bottom-color: var(--cp-accent-primary); color: var(--cp-accent-primary);
+          }
+     }
+     .table > tbody tr { background-color: transparent; }
+     /* Table Striped */
+     .table-striped > tbody > tr:nth-of-type(odd) > * {
+         background-color: rgba(0, 240, 255, 0.03); /* Very subtle CYAN stripe */
+          :root.light & { background-color: rgba(0, 96, 208, 0.02); }
+     }
+     /* Table Hover */
+     .table-hover > tbody > tr:hover > * {
+         background-color: rgba(255, 238, 80, 0.1); /* CHANGED: Yellow hover */
+         color: var(--cp-accent-white); text-shadow: none;
+          :root.light & { /* Unchanged */
+              background-color: rgba(0, 96, 208, 0.08);
+              color: var(--cp-text-primary); text-shadow: none;
+          }
+     }
+
+
+     /* --- Progress Modal (Adjusted for Theme) --- */
+     .modal-backdrop {
+         background-color: rgba(0, 0, 0, 0.8); backdrop-filter: blur(5px);
+         z-index: 1140;
+          :root.light & { /* Unchanged */
+              background-color: rgba(0, 0, 30, 0.5); backdrop-filter: blur(2px);
+          }
+      }
+     .modal { z-index: 1150; }
+     .modal-content {
+        background-color: var(--cp-bg-secondary); /* Darker secondary */
+         color: var(--cp-text-primary);
+        border: 1px solid var(--cp-border-primary); /* Cyan border */
+        border-radius: 3px;
+        box-shadow: 0 0 25px rgba(0, 240, 255, 0.2), var(--cp-shadow-inset); /* Cyan glow */
+        font-family: var(--cp-font-ui); text-align: center; padding: 2rem;
+         :root.light & { /* Unchanged */
+            background-color: var(--cp-bg-secondary); color: var(--cp-text-primary);
+            border: 1px solid var(--cp-border-primary);
+            box-shadow: var(--cp-shadow-diffuse);
+         }
+     }
+     .modal-title {
+         color: var(--cp-accent-secondary); /* CYAN title */
+          font-size: 1.5rem; letter-spacing: 1px;
+         text-shadow: var(--cp-glow-secondary); margin-bottom: 1.5rem; text-transform: uppercase;
+         :root.light & { color: var(--cp-accent-primary); text-shadow: none; }
+     }
+     .spinner-border {
+         width: 3.5rem; height: 3.5rem;
+         color: var(--cp-accent-secondary); /* CYAN spinner */
+         border-width: .3em; animation: spinner-border .75s linear infinite;
+     }
+
+     /* --- Toast Notifications (Adjusted for Theme) --- */
+     .toast-container { z-index: 1200; }
+     .toast {
+         background-color: var(--cp-bg-tertiary); /* Translucent tertiary */
+         color: var(--cp-text-primary);
+         border: 1px solid var(--cp-border-secondary);
+         border-radius: 2px; font-family: var(--cp-font-mono);
+         box-shadow: var(--cp-shadow-diffuse); opacity: 0.95; padding: 0;
+         backdrop-filter: blur(4px);
+          :root.light & { /* Unchanged */
+             background-color: var(--cp-bg-secondary); border-color: var(--cp-border-primary);
+             box-shadow: var(--cp-shadow-diffuse); opacity: 0.98; backdrop-filter: none;
+          }
+     }
+     .toast-header {
+         background-color: rgba(8, 10, 16, 0.9); /* Darker secondary */
+          border-bottom: 1px solid var(--cp-border-secondary);
+         color: inherit; padding: 0.5rem 1rem;
+         font-family: var(--cp-font-ui); font-weight: 500; letter-spacing: 0.5px;
+         :root.light & { /* Unchanged */
+             background-color: var(--cp-bg-tertiary); border-bottom-color: var(--cp-border-primary);
+         }
+     }
+     .toast-body { padding: 0.9rem 1rem; font-size: 0.9rem; }
+     .toast .btn-close { /* Unchanged */
+         filter: none; font-size: 1rem; color: var(--cp-text-muted);
+         opacity: 0.8; transition: var(--cp-transition-fast); background: none; border: none;
+     }
+     .toast .btn-close:hover { color: var(--cp-accent-danger); opacity: 1; transform: none; text-shadow: none; }
+
+     /* Toast types use accent colors for header text/icon */
+     .toast.bg-success .toast-header { border-color: var(--cp-accent-success); color: var(--cp-accent-success); }
+     .toast.bg-danger .toast-header { border-color: var(--cp-accent-danger); color: var(--cp-accent-danger); } /* Red */
+     .toast.bg-warning .toast-header { border-color: var(--cp-accent-warning); color: var(--cp-accent-warning); }
+     .toast.bg-info .toast-header { border-color: var(--cp-accent-yellow); color: var(--cp-accent-yellow); } /* CHANGED: Info uses Yellow */
+     .toast:not([class*="bg-"]) .toast-header { border-color: var(--cp-border-secondary); color: var(--cp-text-secondary); }
+     /* Force consistent background for toast body */
+      .toast.bg-success, .toast.bg-danger, .toast.bg-warning, .toast.bg-info {
+          background-color: var(--cp-bg-tertiary) !important; /* Translucent tertiary */
+          color: var(--cp-text-primary) !important;
+           :root.light & { /* Unchanged */
+                background-color: var(--cp-bg-secondary) !important;
+                color: var(--cp-text-primary) !important;
+           }
+      }
+
+
+     /* --- Shepherd.js Tour Styling (Adjusted) --- */
+     .shepherd-element {
+         background-color: rgba(16, 18, 28, 0.98); /* Translucent tertiary + alpha */
+         border: 1px solid var(--cp-border-primary); /* Cyan border */
+         box-shadow: 0 0 20px rgba(0, 240, 255, 0.15), var(--cp-shadow-inset); /* Cyan glow */
+         border-radius: 3px; max-width: 400px; filter: none; z-index: 1100; backdrop-filter: blur(6px);
+          :root.light & { /* Unchanged */
+             background-color: var(--cp-bg-secondary); border-color: var(--cp-border-primary);
+             box-shadow: var(--cp-shadow-diffuse); backdrop-filter: none;
+          }
+     }
+     /* --- MODIFIED RULE FOR SHEPHERD HEADER --- */
+     :root.dark .shepherd-header,
+     .shepherd-header { /* Apply base styles first */
+         padding: 0.6rem 1rem;
+         border-bottom: 1px solid var(--cp-border-primary);
+     }
+     /* Dark mode specific background with !important */
+     :root.dark .shepherd-header {
+         background-color: var(--cp-bg-quaternary) !important; /* Use Lighter dark bg (#1a1d2f) and force it */
+         border-bottom-color: var(--cp-border-primary) !important; /* Ensure border color is also forced */
+     }
+     /* Light mode specific background */
+     :root.light .shepherd-header {
+         background-color: var(--cp-bg-tertiary); /* Use light tertiary */
+         border-bottom-color: var(--cp-border-primary); /* Use light border */
+     }
+     /* --- END MODIFIED RULE --- */
+
+     .shepherd-title {
+         color: var(--cp-accent-secondary); /* CYAN title */
+         font-family: var(--cp-font-heading);
+         font-weight: 600; font-size: 1.3rem; text-shadow: var(--cp-glow-secondary); /* Cyan glow */
+          :root.light & { color: var(--cp-accent-primary); text-shadow: none; }
+     }
+     .shepherd-cancel-icon {
+         color: var(--cp-text-muted); font-size: 1.4rem; opacity: 0.8;
+         transition: var(--cp-transition-fast);
+     }
+     .shepherd-cancel-icon:hover { color: var(--cp-accent-danger); opacity: 1; transform: rotate(90deg); } /* Red cancel */
+     .shepherd-text {
+         color: var(--cp-text-primary); padding: 1rem 1.2rem; font-size: 0.95rem;
+         line-height: 1.6; font-family: var(--cp-font-mono);
+         /* Ensure body text is on the main element background, not the header background */
+         background-color: transparent; /* Explicitly make text area transparent to use element bg */
+     }
+     .shepherd-footer {
+         padding: 0 1rem 1rem; border-top: none;
+         display: flex; justify-content: flex-end; gap: 0.5rem;
+         /* Ensure footer is on the main element background */
+         background-color: transparent;
+     }
+     /* Use base.html button styles for Shepherd buttons */
+     .shepherd-button { /* Inherits base styles, apply colors via classes */
+        font-size: 0.9rem; padding: 0.5rem 1.1rem; letter-spacing: 0.8px;
+        font-family: var(--cp-font-ui); font-weight: 600;
+        text-transform: uppercase; border: 1px solid; border-radius: 2px;
+        position: relative; overflow: hidden; transition: var(--cp-transition-fast);
+        cursor: pointer; z-index: 1; background-color: transparent;
+        box-shadow: none;
+     }
+      /* Use BS classes added in JS for coloring */
+      .shepherd-button.btn-primary { --btn-color: var(--cp-accent-primary); color: var(--cp-accent-primary); border-color: var(--cp-accent-primary); } /* Red */
+      .shepherd-button.btn-secondary { --btn-color: var(--cp-text-muted); color: var(--cp-text-muted); border-color: var(--cp-text-muted); } /* Muted */
+      .shepherd-button.btn-danger { --btn-color: var(--cp-accent-danger); color: var(--cp-accent-danger); border-color: var(--cp-accent-danger); } /* Red */
+      .shepherd-button.btn-success { --btn-color: var(--cp-accent-success); color: var(--cp-accent-success); border-color: var(--cp-accent-success); } /* Green */
+      /* Info button will use Yellow from base btn-info */
+       .shepherd-button.btn-info { --btn-color: var(--cp-accent-yellow); color: var(--cp-accent-yellow); border-color: var(--cp-accent-yellow); }
+
+      /* Add hover effects consistent with base.html */
+      .shepherd-button:hover {
+        color: var(--cp-black) !important; /* Black text for most */
+        text-shadow: none; transform: none; box-shadow: none;
+      }
+       /* Adjust hover text for specific colors if needed (secondary stays black, info/yellow needs black)*/
+       .shepherd-button.btn-primary:hover, .shepherd-button.btn-danger:hover, .shepherd-button.btn-success:hover { color: var(--cp-black) !important; } /* Black text for Red/Green */
+       .shepherd-button.btn-secondary:hover { color: var(--cp-black) !important; } /* Black for Cyan */
+       .shepherd-button.btn-info:hover { color: var(--cp-black) !important; } /* Black for Yellow */
+
+      .shepherd-button:hover::before { opacity: 1; } /* Fill effect */
+
+
+     /* --- About Us Page Specific Styling (Keep previous theme, should be in about_us.html) --- */
+     /* This section is illustrative; styles for About Us should reside in its own file or be specific */
+     .team-member-card { /* Example: Applying base card style */
+         /* Use .card base styles */
+         overflow: visible; text-align: center; padding-top: 70px;
+         margin-top: 70px;
+          background-color: var(--cp-bg-tertiary); /* Translucent */
+          border-radius: 3px; border: 1px solid var(--cp-border-secondary);
+          :root.light & { background-color: var(--cp-bg-secondary); border-color: var(--cp-border-secondary); }
+     }
+     /* ... other About Us styles ... */
+
+
+    /* --- Animations (Keep existing) --- */
+    @keyframes fadeInEffect { from { opacity: 0; filter: blur(5px); } to { opacity: 1; filter: blur(0px); } }
+    @keyframes fadeInUp { from { opacity: 0; transform: translate3d(0, 40px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
+    .animate-fade-in-up { animation: fadeInUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; opacity: 0; }
+    .auth-card { animation: fadeInUp 0.6s ease-out forwards; opacity: 0; animation-delay: 0.1s; }
+
+    @keyframes pulseAlertBorder { 0% { border-color: var(--cp-accent-danger); box-shadow: inset 0 0 5px rgba(255, 51, 51, 0.2); } 50% { border-color: #ff6666; box-shadow: inset 0 0 10px rgba(255, 51, 51, 0.4); } 100% { border-color: var(--cp-accent-danger); box-shadow: inset 0 0 5px rgba(255, 51, 51, 0.2); } }
+    :root.light @keyframes pulseAlertBorder { 0% { border-color: var(--cp-accent-danger); } 50% { border-color: #e05060; } 100% { border-color: var(--cp-accent-danger); } }
+    @keyframes scanlines { 0% { background-position: 0 0; } 100% { background-position: 0 100%; } }
+    @keyframes glitchBrandSubtle { /* Less intense glitch */ 0%, 100% { transform: none; opacity: 1; } 49.9% { transform: none; opacity: 1; } 50% { transform: translate(2px, 0) skewX(-2deg); opacity: 0.9; } 50.1% { transform: translate(-2px, 0) skewX(2deg); opacity: 0.9; } 50.2% { transform: none; opacity: 1; } }
+
+     /* Tooltip Custom Class - Adjusted */
+     .tooltip-cyber .tooltip-inner {
+        background-color: var(--cp-bg-quaternary); color: var(--cp-text-primary);
+        border-radius: 2px; padding: 0.4rem 0.8rem; font-family: var(--cp-font-mono);
+        font-size: 0.8rem; box-shadow: 0 2px 5px rgba(0,0,0,0.4);
+        border: 1px solid var(--cp-border-secondary);
+        :root.light & { background-color: var(--cp-bg-tertiary); color: var(--cp-text-primary); border-color: var(--cp-border-secondary); }
+     }
+      .tooltip-cyber.bs-tooltip-top .tooltip-arrow::before { border-top-color: var(--cp-border-secondary); }
+      .tooltip-cyber.bs-tooltip-bottom .tooltip-arrow::before { border-bottom-color: var(--cp-border-secondary); }
+      .tooltip-cyber.bs-tooltip-start .tooltip-arrow::before { border-left-color: var(--cp-border-secondary); }
+      .tooltip-cyber.bs-tooltip-end .tooltip-arrow::before { border-right-color: var(--cp-border-secondary); }
+       :root.light .tooltip-cyber .tooltip-arrow::before { border-top-color: var(--cp-border-secondary); }
+
+  </style>
+</head>
+<body class="d-flex flex-column min-vh-100">
+  <!-- Background Canvas Element -->
+  <canvas id="backgroundMatrixCanvas"></canvas>
+
+  <!-- Navigation Bar -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container-fluid">
+      <a class="navbar-brand" href="{{ url_for('scraping.home') if session.get('user_id') else url_for('auth.login') }}">
+        SC::NET_RUNNER
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav ms-auto align-items-center">
+          {# --- Logged In User Links --- #}
+          {% if session.get('user_id') %}
+            <li class="nav-item"><a class="nav-link {% if request.endpoint == 'scraping.home' %}active{% endif %}" href="{{ url_for('scraping.home') }}"><i class="bi bi-house-door-fill me-1"></i>Home</a></li>
+            <li class="nav-item"><a class="nav-link {% if request.endpoint == 'scraping.scrape' %}active{% endif %}" href="{{ url_for('scraping.scrape') }}"><i class="bi bi-crosshair me-1"></i>Interface</a></li>
+             {# --- Admin Only Links --- #}
+            {% if session.get('role') == 'admin' %}
+              <li class="nav-item dropdown">
+                 <a class="nav-link dropdown-toggle {% if request.endpoint.startswith('auth.admin_') %}active{% endif %}" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                   <i class="bi bi-shield-lock-fill me-1"></i>Admin
+                 </a>
+                 <ul class="dropdown-menu" aria-labelledby="adminDropdown"> {# Uses base styles #}
+                    <li><a class="dropdown-item {% if request.endpoint == 'auth.admin_create_user' %}active{% endif %}" href="{{ url_for('auth.admin_create_user') }}"><i class="bi bi-person-plus-fill me-2"></i>Create User</a></li>
+                 </ul>
+              </li>
+            {% endif %}
+            {# --- End Admin Only --- #}
+            <li class="nav-item"><a class="nav-link {% if request.endpoint == 'scraping.about_us' %}active{% endif %}" href="{{ url_for('scraping.about_us') }}"><i class="bi bi-people-fill me-1"></i>Crew</a></li>
+            {# Display username from session #}
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-person-badge-fill me-1"></i>{{ session.get('username', 'User') }} {% if session.get('role') == 'admin' %}<i class="bi bi-star-fill text-warning ms-1" title="Admin Role"></i>{% endif %}
+                 </a>
+                <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown"> {# Uses base styles #}
+                    <li><a class="dropdown-item" href="{{ url_for('auth.logout') }}"><i class="bi bi-box-arrow-right me-2"></i>Logout</a></li>
+                 </ul>
+            </li>
+          {# --- Logged Out User Links --- #}
+          {% else %}
+            <li class="nav-item"><a class="nav-link {% if request.endpoint == 'auth.login' %}active{% endif %}" href="{{ url_for('auth.login') }}"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a></li>
+          {% endif %}
+          <!-- Theme Toggle Button -->
+          <li class="nav-item ms-lg-2">
+             <button id="themeToggleBtn" class="theme-toggle-btn" title="Toggle Theme Interface">
+                 <i class="bi bi-display-fill"></i> <!-- Updated Icon, JS handles change -->
+             </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content Container -->
+  <main class="container-fluid mt-4 flex-grow-1">
+    <!-- Flash Messages (Structure unchanged, styles updated via CSS) -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        <div class="row justify-content-center">
+           <div class="col-lg-8 col-md-10">
+             {% for category, message in messages %}
+               {# Map category to alert type - info uses YELLOW now #}
+               {% set alert_class = 'info' %} {# Default to info (yellow) #}
+               {% if category == 'danger' %}{% set alert_class = 'danger' %}
+               {% elif category == 'success' %}{% set alert_class = 'success' %}
+               {% elif category == 'warning' %}{% set alert_class = 'warning' %}
+               {% elif category == 'primary' %}{% set alert_class = 'primary' %} {# Cyan #}
+               {% elif category == 'secondary' %}{% set alert_class = 'secondary' %} {# Yellow #}
+               {% endif %}
+               <div class="alert alert-{{ alert_class }} alert-dismissible fade show animate-fade-in-up" role="alert" style="animation-delay: {{ loop.index0 * 0.1 }}s">
+                 {{ message | safe }}
+                 <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+               </div>
+             {% endfor %}
+           </div>
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <div class="animate-fade-in-up">
+       {% block content %}{% endblock %}
+    </div>
+  </main>
+
+
+  <!-- Footer -->
+   <footer class="mt-auto py-3 text-center" style="background: var(--cp-bg-secondary); border-top: 1px solid var(--cp-border-secondary); font-family: var(--cp-font-mono); font-size: 0.8rem; color: var(--cp-text-muted);">
+       <div class="container">
+           <span class="opacity-75">© 2025 SC::NET_RUNNER // SCRAPING CRUSADERS // CONNECTION TERMINATED</span>
+       </div>
+   </footer>
+
+  <!-- Progress Modal -->
+  <div class="modal fade" id="progressModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" data-bs-keyboard="false">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+         <h5 class="modal-title">PROCESSING DIRECTIVE...</h5>
+         <div class="spinner-border" role="status">
+           <span class="visually-hidden">Loading...</span>
+         </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Toast Placement Container -->
+  <div class="toast-container position-fixed bottom-0 end-0 p-3" id="toastPlacement" style="z-index: 1200;">
+      <!-- Toasts inserted here -->
+  </div>
+
+  <!-- CORE JS -->
+  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script type="text/javascript" src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <script type="text/javascript" src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+  <script type="text/javascript" src="https://cdn.datatables.net/responsive/2.5.0/js/dataTables.responsive.min.js"></script>
+  <script type="text/javascript" src="https://cdn.datatables.net/responsive/2.5.0/js/responsive.bootstrap5.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/shepherd.js@10.0.1/dist/js/shepherd.min.js"></script>
+
+  <!-- Global Site JS -->
+  <script>
+    // --- Theme Switching Logic --- (Unchanged)
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const htmlElement = document.documentElement;
+    const themeIcon = themeToggleBtn.querySelector('i');
+    let currentTheme = localStorage.getItem('theme') || 'dark'; // Default to dark
+
+    const setTheme = (theme) => {
+      htmlElement.classList.remove('dark', 'light');
+      htmlElement.classList.add(theme);
+      currentTheme = theme;
+      localStorage.setItem('theme', theme);
+      themeIcon.className = theme === 'dark' ? 'bi bi-brightness-high-fill' : 'bi bi-moon-stars-fill';
+      console.log(`[SYS] Theme Interface set to: ${theme}`);
+      window.dispatchEvent(new CustomEvent('themeChanged', { detail: { theme: theme } }));
+    };
+    const toggleTheme = () => {
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        setTheme(newTheme);
+    };
+    setTheme(currentTheme);
+    themeToggleBtn.addEventListener('click', toggleTheme);
+
+    // --- Utility Functions (Debounce, Get CSS Var) --- (Unchanged)
+    function debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => { clearTimeout(timeout); func(...args); };
+            clearTimeout(timeout); timeout = setTimeout(later, wait);
+        };
+    }
+    function getCssVariable(variableName) {
+        let value = getComputedStyle(document.documentElement).getPropertyValue(variableName);
+        return value ? value.trim() : null;
+     }
+
+    // --- Toast Notification System --- (Unchanged Logic, styles updated via CSS)
+    function showToast(message, type = 'info') {
+        console.log(`[TOAST::${type.toUpperCase()}] ${message}`);
+        let toastPlacement = document.getElementById('toastPlacement');
+        if (!toastPlacement) { console.error("[SYS_ERR] Toast container #toastPlacement missing!"); return; }
+        const toastId = 'toast-' + Date.now() + Math.random().toString(36).substring(2, 7);
+        let iconHtml = '', bgClass = '', headerText = '', effectiveType = type;
+        switch(type) {
+            case 'success': bgClass = 'bg-success'; headerText = 'Success // Op Complete'; iconHtml = '<i class="bi bi-check-circle-fill me-2"></i>'; break;
+            case 'danger': bgClass = 'bg-danger'; headerText = 'Error // System Alert'; iconHtml = '<i class="bi bi-exclamation-octagon-fill me-2"></i>'; break;
+            case 'warning': bgClass = 'bg-warning'; headerText = 'Warning // Anomaly Detected'; iconHtml = '<i class="bi bi-exclamation-triangle-fill me-2"></i>'; break;
+            case 'info': bgClass = 'bg-info'; headerText = 'Info // System Status'; iconHtml = '<i class="bi bi-info-circle-fill me-2"></i>'; break;
+             // Add cases for primary/secondary if needed, otherwise they'll use default
+            case 'primary': bgClass = ''; headerText = 'Status Update // Cyan'; iconHtml = '<i class="bi bi-activity me-2"></i>'; break;
+            case 'secondary': bgClass = ''; headerText = 'Notice // Yellow'; iconHtml = '<i class="bi bi-gear-fill me-2"></i>'; break;
+            default: bgClass = ''; headerText = 'Notification // Signal Received'; iconHtml = '<i class="bi bi-bell-fill me-2"></i>'; effectiveType = 'default';
+        }
+        // Note: bgClass is now only used for non-default Bootstrap types (success, danger, warning).
+        // For custom types (info, primary, secondary), the header color is set via CSS, not bgClass.
+        const toastHtml = `
+            <div id="${toastId}" class="toast ${bgClass}" role="alert" aria-live="assertive" aria-atomic="true" data-bs-delay="6000">
+              <div class="toast-header">
+                 ${iconHtml}<strong class="me-auto">${headerText}</strong>
+                 <small>${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</small>
+                 <button type="button" class="btn-close ms-2" data-bs-dismiss="toast" aria-label="Close"></button>
+              </div>
+              <div class="toast-body"> ${message} </div>
+            </div>`;
+        toastPlacement.insertAdjacentHTML('beforeend', toastHtml);
+        const toastElement = document.getElementById(toastId);
+        if (toastElement) {
+            const toast = new bootstrap.Toast(toastElement);
+            toastElement.addEventListener('hidden.bs.toast', () => toastElement.remove(), { once: true });
+            toast.show();
+        } else { console.error(`[SYS_ERR] Failed to locate toast element ID ${toastId}. Render failed.`); }
+    }
+
+    // --- Background Matrix Animation --- (UPDATED)
+    function initBackgroundMatrix() {
+        const canvas = document.getElementById('backgroundMatrixCanvas');
+        if (!canvas) { console.warn("[MATRIX_BG] Canvas element not found."); return; }
+        const ctx = canvas.getContext('2d');
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+        const matrixChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+-=<>*{}[]()/?!@#$%^&*;:|~ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾍﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ█▓▒░?_!'.split('');
+        const glitchChars = '█▓▒░?_!*#$'.split(''); // Characters for glitch effect
+        const fontSize = 14;
+        let columns = Math.floor(width / fontSize);
+        let drops = [];
+        let animationFrameId;
+        let matrixBgColor, matrixRainColor, matrixHighlightColor;
+
+        // Glitch parameters
+        const glitchCharProbability = 0.005; // Chance to replace with glitch char
+        const glitchPosProbability = 0.003; // Chance to offset position
+        const glitchHighlightProbability = 0.01; // Chance to use highlight color randomly
+
+        function resetDrops() {
+             drops = [];
+             columns = Math.floor(width / fontSize);
+             for(let i = 0; i < columns; i++) { drops.push(Math.random() * -height / fontSize * 1.5); }
+        }
+        resetDrops();
+
+        function updateColors() {
+            const currentMode = document.documentElement.classList.contains('light') ? 'light' : 'dark';
+            ctx.font = `${fontSize}px 'Roboto Mono', monospace`;
+            if (currentMode === 'light') {
+                matrixBgColor = getCssVariable('--cp-bg-primary') || '#f4f8ff';
+                matrixRainColor = getCssVariable('--cp-accent-yellow') || '#c7a000'; // Light Yellow
+                matrixHighlightColor = getCssVariable('--cp-accent-secondary') || '#d95800'; // Orange highlight
+            } else {
+                matrixBgColor = getCssVariable('--cp-bg-primary') || '#020305';
+                matrixRainColor = getCssVariable('--cp-accent-yellow') || '#ffee50'; // Dark Yellow
+                matrixHighlightColor = getCssVariable('--cp-accent-white') || '#ffffff'; // White highlight
+            }
+        }
+
+        function drawMatrix() {
+            // Background fill with slight transparency
+            ctx.fillStyle = document.documentElement.classList.contains('light') ? 'rgba(244, 248, 255, 0.08)' : 'rgba(2, 3, 5, 0.08)';
+            ctx.fillRect(0, 0, width, height);
+            ctx.font = `${fontSize}px 'Roboto Mono', monospace`;
+
+            for (let i = 0; i < drops.length; i++) {
+                 let text = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+                 let x = i * fontSize;
+                 let y = drops[i] * fontSize;
+                 let color = matrixRainColor;
+                 let alpha = 1.0; // Base alpha
+
+                 // --- Glitch Effects ---
+                 // 1. Character replacement glitch
+                 if (Math.random() < glitchCharProbability) {
+                     text = glitchChars[Math.floor(Math.random() * glitchChars.length)];
+                 }
+                 // 2. Position offset glitch
+                 if (Math.random() < glitchPosProbability) {
+                     x += Math.random() * 4 - 2; // Random offset -2 to +2 px
+                     y += Math.random() * 4 - 2;
+                     alpha = 0.7 + Math.random() * 0.3; // Slightly fade glitched chars
+                 }
+                 // 3. Random Highlight / Color Glitch
+                 if (Math.random() < glitchHighlightProbability) {
+                      color = matrixHighlightColor;
+                      alpha = 0.8 + Math.random() * 0.2;
+                 }
+                 // --- End Glitch Effects ---
+
+                 if (y > 0 && y < height) {
+                     // Normal highlight chance (slightly reduced maybe)
+                     if (Math.random() > 0.975) {
+                          color = matrixHighlightColor;
+                          alpha = 1.0; // Ensure normal highlights are full alpha
+                     }
+
+                     ctx.globalAlpha = alpha; // Apply calculated alpha
+                     ctx.fillStyle = color;
+                     ctx.fillText(text, x, y);
+                     ctx.globalAlpha = 1.0; // Reset alpha for next char
+                 }
+
+                 // Reset drop position
+                 if (y > height && Math.random() > 0.98) {
+                     drops[i] = Math.random() * -height / fontSize / 4; // Reset higher up
+                 }
+                 drops[i]++;
+            }
+        }
+
+        function animate() {
+            try { drawMatrix(); animationFrameId = requestAnimationFrame(animate); }
+            catch (e) { console.error("[MATRIX_BG] Error during animation frame:", e); }
+        }
+
+        const handleResize = debounce(() => {
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            width = canvas.width = window.innerWidth; height = canvas.height = window.innerHeight;
+            resetDrops(); updateColors(); animate();
+        }, 150);
+
+        updateColors(); animate();
+        window.addEventListener('resize', handleResize);
+        window.addEventListener('themeChanged', () => {
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            updateColors();
+            // Redraw background immediately on theme change
+            ctx.fillStyle = document.documentElement.classList.contains('light') ? 'rgba(244, 248, 255, 0.08)' : 'rgba(2, 3, 5, 0.08)';
+            ctx.fillRect(0, 0, width, height);
+            animate(); // Restart animation loop
+        });
+        console.log("[MATRIX_BG] Glitching background animation initialized.");
+    }
+    // --- End Background Matrix Animation ---
+
+
+    // --- Global Initializers ---
+    document.addEventListener("DOMContentLoaded", function() {
+         console.log("[SYS] DOM Active. Initializing subsystems...");
+        // Bootstrap Tooltips
+        var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+        var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+             return new bootstrap.Tooltip(tooltipTriggerEl, {
+                 customClass: 'tooltip-cyber' // Use custom class for styling
+             });
+        });
+        console.log("[SYS] Tooltip subsystem online.");
+
+        // DataTables Adjustment Listener
+        window.addEventListener('themeChanged', debounce(() => {
+             if (typeof $.fn.dataTable !== 'undefined' && $.fn.dataTable.tables) {
+                 if ($($.fn.dataTable.tables(true)).length > 0) {
+                    try {
+                         console.log("[SYS] Theme change detected. Recalibrating DataTables matrix...");
+                         $($.fn.dataTable.tables(true)).DataTable().columns.adjust().responsive.recalc();
+                    } catch (e) { console.warn("[SYS_WARN] DataTable recalibration anomaly:", e); }
+                 }
+             }
+        }, 250));
+
+         // --- Initialize Background Matrix on DOMContentLoaded ---
+         initBackgroundMatrix();
+         // -----------------------------------------------
+
+
+         console.log("[SYS] Core subsystems initialized. Standby.");
+    });
+  </script>
+
+  {% block scripts %}{% endblock %} {# Page-specific scripts #}
+
+</body>
+</html>
